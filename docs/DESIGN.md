@@ -136,7 +136,7 @@ One record in the installer's CarTrace register (`recordService`):
 
 ### 7.3 Later: the manufacturer
 
-1. It gets a register of its own, and enters each tank it makes: `tankId` public, data encrypted.
+1. On a site of its own (D-15), it gets a register and enters each tank it makes: `tankId` public, data encrypted.
 2. Tanks already fitted match by themselves: same tank, same code.
 3. To know on which car a tank is, installers send the platform the pair `tankId`–`vehicleId`. A new version of the
    installer's record carries a public commitment, `keccak256(tankId, salt)`: the platform checks the pair against
@@ -182,8 +182,8 @@ manufacturer's (R1).
 **Needed before starting**
 
 1. The two LPG points still open: start of a replacement tank (L4), revision or replacement (L5).
-2. The link agreed with CarTrace, R-4 and R-5 first ([CARTRACE-LINK.md](CARTRACE-LINK.md)), and the installer's
-   pages here (D-15).
+2. The link agreed with CarTrace, R-4 and R-6 first ([CARTRACE-LINK.md](CARTRACE-LINK.md)), and its business area
+   with the "gas systems" level (D-15).
 3. The format of §4.2, tried on a few real declarations kept out of this repository.
 4. Privacy: roles, notice to customers, legal basis for reminders.
 5. One installer accredited for LPG tank replacement.
@@ -203,9 +203,9 @@ a review of the design.
 
 1. Starting date for a replacement tank (L4), and whether replacement is the only way at ten years (L5).
 2. The requests to CarTrace (CARTRACE-LINK §3).
-3. Sign-in and keys on this site, without a second key for the business (R-5).
+3. Who opens the "gas systems" level, and on what evidence (R-6).
 4. Uniqueness and format of serial numbers (§4.1).
-5. Where the service that computes `tankId` lives, and who keeps its key.
+5. Hosting of the service that computes `tankId`, and the copy of its key (R-7).
 6. Who confirms a tank when owner and installer disagree.
 7. Privacy roles and legal basis, recalls included.
 8. Business model: discussed outside this repository.

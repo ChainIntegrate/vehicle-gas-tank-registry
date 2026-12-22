@@ -13,7 +13,7 @@ decision is not rewritten: a new one supersedes it.
 | D-04 | Built on CarTrace: the car is identified by its `vehicleId` | Accepted, 22 Dec 2026 |
 | D-05 | Languages and words | Accepted, 22 Dec 2026 |
 | D-06 | LPG starts; CNG is part of the project, on the same structure | Accepted, 22 Dec 2026 |
-| D-07 | Pilot without new contracts | Accepted, 22 Dec 2026; the place of the pages superseded by D-15 |
+| D-07 | Pilot without new contracts | Accepted, 22 Dec 2026 |
 | D-08 | The tank is an object of its own | Accepted, 22 Dec 2026 |
 | D-09 | The register is built around the installers; manufacturers join later | Accepted, 22 Dec 2026 |
 | D-10 | The link between tank and car is not public | Accepted, 22 Dec 2026 |
@@ -21,7 +21,7 @@ decision is not rewritten: a new one supersedes it.
 | D-12 | The expiry is calculated and explained | Accepted, 22 Dec 2026 |
 | D-13 | Recalls go through the platform | Deferred until after the pilot |
 | D-14 | How tank, installer, manufacturer and car are joined | Accepted, 22 Dec 2026 |
-| D-15 | A project separate from CarTrace, with its own pages | Accepted, 22 Dec 2026; the technical link is proposed |
+| D-15 | The tank register here, the installer's pages in CarTrace | Accepted, 22 Dec 2026; the link is to agree with CarTrace |
 
 ## D-01 · A separate public repository
 
@@ -174,16 +174,17 @@ What it costs: the platform would know which opaque tank is on which opaque car.
 to, so the pairs are not collected; installers can send them later, since they keep their own data. An installer
 that has left cannot.
 
-## D-15 · A project separate from CarTrace, with its own pages
-
-It replaces the part of D-07 that placed the installer's pages in CarTrace's business area.
+## D-15 · The tank register here, the installer's pages in CarTrace
 
 | | For | Against |
 |---|---|---|
-| Inside CarTrace | Everything built once; one site for a business that does both | Tied to its timetable; two subjects in one track of work |
-| **Separate, linked** (chosen) | Its own pace, site and reviews; a product installers recognise as theirs | Sign-in and keys to be handled here too; the link must be agreed and kept |
+| Everything inside CarTrace | One project | Manufacturers and tank rules are foreign to a product about cars |
+| A separate site for installers | Its own pace; a product of its own | A workshop that also does servicing would use two sites; sign-in, keys and recording built twice; two places to protect |
+| **Tank register here, pages in CarTrace** (chosen) | One site and one key for the workshop; each project keeps its subject | The pilot waits for CarTrace's business area |
 
-CarTrace's server side (car codes, encrypted files, sending of records) exists already, so the separate route does
-not wait for its business pages. It does need a few changes there: [CARTRACE-LINK.md](CARTRACE-LINK.md).
-
-Each project has its own conversation; what passes between them is that document, not memory.
+- In CarTrace a business opens the **levels** it needs in its settings; "gas systems" is one of them.
+- This project makes the tank: code, format, deadline rules. CarTrace joins it to the car.
+- **Manufacturers get a site of their own**, here, when they come: their work is far from that of owners, dealers
+  and workshops.
+- The two projects keep separate repositories and conversations; what passes between them is
+  [CARTRACE-LINK.md](CARTRACE-LINK.md).
