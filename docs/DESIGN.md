@@ -106,7 +106,8 @@ Contacting customers needs a legal basis: to be settled with an adviser before r
 
 ## 7. How tank, car and businesses are joined
 
-The register is built around the installers (D-09). The mechanism below is proposed (D-14).
+The register is built around the installers (D-09). The mechanism is D-14; what is agreed with CarTrace is in
+[CARTRACE-LINK.md](CARTRACE-LINK.md).
 
 ### 7.1 The two codes
 
@@ -181,7 +182,8 @@ manufacturer's (R1).
 **Needed before starting**
 
 1. The two LPG points still open: start of a replacement tank (L4), revision or replacement (L5).
-2. CarTrace's business area, with the tank block added to it (D-07): to agree with CarTrace.
+2. The link agreed with CarTrace, R-4 and R-5 first ([CARTRACE-LINK.md](CARTRACE-LINK.md)), and the installer's
+   pages here (D-15).
 3. The format of §4.2, tried on a few real declarations kept out of this repository.
 4. Privacy: roles, notice to customers, legal basis for reminders.
 5. One installer accredited for LPG tank replacement.
@@ -194,14 +196,14 @@ the decision on the full version.
 **What to measure**: time to record one tank, share of jobs recorded, customers back before the deadline,
 owners who register.
 
-**Towards the full version**: useful results from the pilot, a manufacturer willing to take part, D-13 and D-14 settled,
+**Towards the full version**: useful results from the pilot, a manufacturer willing to take part, D-13 decided,
 a review of the design.
 
 ## 10. Open points
 
 1. Starting date for a replacement tank (L4), and whether replacement is the only way at ten years (L5).
-2. The joint between tank, car and businesses (D-14).
-3. CarTrace's timetable for its business area (§9).
+2. The requests to CarTrace (CARTRACE-LINK §3).
+3. Sign-in and keys on this site, without a second key for the business (R-5).
 4. Uniqueness and format of serial numbers (§4.1).
 5. Where the service that computes `tankId` lives, and who keeps its key.
 6. Who confirms a tank when owner and installer disagree.

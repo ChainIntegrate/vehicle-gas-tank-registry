@@ -5,7 +5,7 @@ installed it and on which car, its inspections, its replacement and its expiry. 
 the car's record in [CarTrace](https://github.com/ChainIntegrate/MyCarBookService). Personal data is
 encrypted and shown only with the owner's consent.
 
-> **Status: design, no code yet.** Nothing here is deployed or in use. The product's working name is
+> **Status: design and a demo with invented data.** Nothing here is deployed or in use. The product's working name is
 > **TankTrace**, provisional until a trademark check ([D-03](docs/DECISIONS.md)).
 
 ## Why
@@ -30,10 +30,21 @@ document or inspection required by law.
 |---|---|
 | [docs/DESIGN.md](docs/DESIGN.md) | How it should work: roles, data, encryption, contracts, pilot, open points |
 | [docs/DECISIONS.md](docs/DECISIONS.md) | Every decision with its alternatives, reasons and status |
+| [docs/CARTRACE-LINK.md](docs/CARTRACE-LINK.md) | What passes between this project and CarTrace |
 | [docs/REGULATIONS.md](docs/REGULATIONS.md) | Italian and European rules on LPG and CNG tanks, with sources and what is still to verify |
 | [docs/AUDIT.md](docs/AUDIT.md) | Register of the reviews |
 | [CLAUDE.md](CLAUDE.md) | Working rules of the repository |
 | [SECURITY.md](SECURITY.md) | How to report a vulnerability |
+
+## Demo
+
+`demo/index.html` opens in any browser, with no installation. It shows an installer recording a tank and the owner
+seeing its deadline, in Italian and English. The data is invented and nothing is stored or sent.
+
+```bash
+npm run build:demo   # rebuilds it from demo/src
+npm test             # rules, languages, forbidden words
+```
 
 ## Related projects
 

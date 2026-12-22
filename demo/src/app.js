@@ -158,15 +158,17 @@
     return e;
   }
   function reviewPage() {
-    const f = form, due = formDue(f), other = elsewhere(R.demoTankCode(f.approval, f.serial), R.normalize(f.vin));
+    const f = form, due = formDue(f), code = R.demoTankCode(f.approval, f.serial), vin = R.normalize(f.vin);
+    const other = elsewhere(code, vin), cur = byCar(vin)[0], same = f.op !== "found" && cur && cur.code === code;
+    const stop = other ? t("conflict", { car: other.car.model + ", " + other.car.plate }) : same ? t("sameTank") : "";
     return `<h1>${h(t("reviewTitle"))}</h1>
-      ${other ? `<p class="msg over" role="alert">${h(t("conflict", { car: other.car.model + ", " + other.car.plate }))}</p>` : ""}
+      ${stop ? `<p class="msg over" role="alert">${h(stop)}</p>` : ""}
       <section class="panel"><h2>${h(t({ replaced: "opReplaced", new: "opNew", found: "opFound" }[f.op]))}</h2>
       ${rows([[t("vin"), `<span class="mono">${h(R.normalize(f.vin))}</span>`], [t("model"), h(f.model)], [t("plate"), h(f.plate)], [t("km"), h(number(+String(f.km).replace(/[.\s]/g, "")))],
         [t("fuel"), h(t(f.fuel))], [t("maker"), h(f.maker)], [t("approval"), h(f.approval)], [t("serial"), h(f.serial)], [t("capacity"), h(f.capacity)]])}</section>
       <section class="panel calc"><h2>${h(t("calc"))}</h2><p class="big">${h(date(due.expiry))}</p>${why(due)}</section>
       <p class="msg soon">${h(t("forever"))}</p>
-      <div class="actions"><button data-act="edit">${h(t("edit"))}</button><button class="primary" data-act="sign" ${other ? "disabled" : ""}>${h(t("sign"))}</button></div>`;
+      <div class="actions"><button data-act="edit">${h(t("edit"))}</button><button class="primary" data-act="sign" ${stop ? "disabled" : ""}>${h(t("sign"))}</button></div>`;
   }
 
   function ownerPage() {

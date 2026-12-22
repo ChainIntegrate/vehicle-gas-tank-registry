@@ -11,7 +11,7 @@
 * { box-sizing: border-box; }
 body { margin: 0; background: var(--bg); color: var(--text); font: 16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; -webkit-text-size-adjust: 100%; }
 #app { max-width: 760px; margin: 0 auto; padding: 0 16px calc(32px + env(safe-area-inset-bottom)); }
-main { outline: none; }
+main { outline: none; } h1 + .panel, h1 + .msg, h1 + form { margin-top: 14px; }
 h1 { font-size: clamp(1.5rem, 5.5vw, 2rem); line-height: 1.15; letter-spacing: -.02em; margin: 0 0 4px; text-wrap: balance; }
 h2 { font-size: 1.1rem; margin: 0 0 8px; } h3 { font-size: .95rem; margin: 16px 0 6px; color: var(--dim); font-weight: 600; }
 p { margin: 0 0 8px; } small { display: block; font-size: .8rem; color: var(--dim); }
@@ -152,7 +152,7 @@ footer { margin-top: 28px; padding-top: 14px; border-top: 1px solid var(--line);
     plateNote: "La data stampata sulla targhetta di un serbatoio GPL è quella di omologazione: non serve per la scadenza.",
     which: "Quale serbatoio è?", factory: "Quello con cui è nata l'auto", retrofit: "Montato dopo, con l'impianto", replacement: "Ne ha sostituito un altro",
     registration: "Data di prima immatricolazione", inspection: "Data del collaudo dell'impianto", fitting: "Data di montaggio", tag: "Scadenza scritta sul cartellino della bombola",
-    calc: "La scadenza calcolata", calcEmpty: "Inserisci la data per vedere la scadenza.",
+    calc: "La scadenza", calcEmpty: "Inserisci la data per vedere la scadenza.",
     whyRegistration: "Dieci anni dalla prima immatricolazione ({d}), perché l'auto è nata con l'impianto a GPL.",
     whyInspection: "Dieci anni dal collaudo dell'impianto ({d}), perché è stato montato dopo la prima immatricolazione.",
     whyFitting: "Dieci anni dal montaggio di questo serbatoio ({d}).",
@@ -160,7 +160,8 @@ footer { margin-top: 28px; padding-top: 14px; border-top: 1px solid var(--line);
     provisional: "Data prudente: per un serbatoio sostituito la decorrenza è in corso di verifica.",
     review: "Controlla", reviewTitle: "Controlla prima di firmare", forever: "Dopo la firma la registrazione non si modifica. Un errore si corregge con una nuova registrazione, e restano visibili entrambe.",
     sign: "Firma e sigilla", edit: "Correggi", saved: "Registrazione firmata e sigillata.",
-    conflict: "Questo serbatoio risulta già montato su un'altra auto: {car}. Controlla la matricola. Se è stato spostato, registra prima la rimozione dall'altra auto.",
+    conflict: "Questo serbatoio risulta già montato su un'altra auto: {car}. Controlla la matricola. Lo spostamento da un'auto all'altra non è ancora previsto in questa demo.",
+    sameTank: "Questo è il serbatoio già montato sull'auto. Per una sostituzione inserisci i dati di quello nuovo.",
     errRequired: "Compila questo campo.", errVinLength: "Il telaio ha 17 caratteri.", errVinLetters: "Il telaio non contiene le lettere I, O e Q.", errDate: "Controlla la data.", errFuture: "La data è nel futuro.",
     code: "Codice del serbatoio", codeHint: "Sempre uguale per lo stesso serbatoio. Qui è un codice di esempio.",
     signedBy: "Registrato da", on: "il", whyTitle: "Perché questa data",
@@ -190,7 +191,7 @@ footer { margin-top: 28px; padding-top: 14px; border-top: 1px solid var(--line);
     plateNote: "The date printed on an LPG tank's plate is its approval date: it does not give the deadline.",
     which: "Which tank is it?", factory: "The one the car was built with", retrofit: "Fitted later, with the system", replacement: "It replaced another one",
     registration: "Date of first registration", inspection: "Date of the system's inspection", fitting: "Date of fitting", tag: "Deadline written on the cylinder's tag",
-    calc: "The calculated deadline", calcEmpty: "Enter the date to see the deadline.",
+    calc: "The deadline", calcEmpty: "Enter the date to see the deadline.",
     whyRegistration: "Ten years from first registration ({d}), because the car was built with the LPG system.",
     whyInspection: "Ten years from the system's inspection ({d}), because it was fitted after first registration.",
     whyFitting: "Ten years from the fitting of this tank ({d}).",
@@ -198,7 +199,8 @@ footer { margin-top: 28px; padding-top: 14px; border-top: 1px solid var(--line);
     provisional: "Prudent date: for a replacement tank the starting date is being verified.",
     review: "Review", reviewTitle: "Review before signing", forever: "Once signed, a record cannot be changed. A mistake is corrected with a new record, and both stay visible.",
     sign: "Sign and seal", edit: "Edit", saved: "Record signed and sealed.",
-    conflict: "This tank is already recorded on another car: {car}. Check the serial number. If it was moved, record its removal from the other car first.",
+    conflict: "This tank is already recorded on another car: {car}. Check the serial number. Moving a tank between cars is not in this demo yet.",
+    sameTank: "This is the tank already fitted to the car. For a replacement, enter the new one's details.",
     errRequired: "Fill in this field.", errVinLength: "A VIN has 17 characters.", errVinLetters: "A VIN has no letters I, O or Q.", errDate: "Check the date.", errFuture: "The date is in the future.",
     code: "Tank code", codeHint: "Always the same for the same tank. This one is an example.",
     signedBy: "Recorded by", on: "on", whyTitle: "Why this date",
@@ -376,15 +378,17 @@ footer { margin-top: 28px; padding-top: 14px; border-top: 1px solid var(--line);
     return e;
   }
   function reviewPage() {
-    const f = form, due = formDue(f), other = elsewhere(R.demoTankCode(f.approval, f.serial), R.normalize(f.vin));
+    const f = form, due = formDue(f), code = R.demoTankCode(f.approval, f.serial), vin = R.normalize(f.vin);
+    const other = elsewhere(code, vin), cur = byCar(vin)[0], same = f.op !== "found" && cur && cur.code === code;
+    const stop = other ? t("conflict", { car: other.car.model + ", " + other.car.plate }) : same ? t("sameTank") : "";
     return `<h1>${h(t("reviewTitle"))}</h1>
-      ${other ? `<p class="msg over" role="alert">${h(t("conflict", { car: other.car.model + ", " + other.car.plate }))}</p>` : ""}
+      ${stop ? `<p class="msg over" role="alert">${h(stop)}</p>` : ""}
       <section class="panel"><h2>${h(t({ replaced: "opReplaced", new: "opNew", found: "opFound" }[f.op]))}</h2>
       ${rows([[t("vin"), `<span class="mono">${h(R.normalize(f.vin))}</span>`], [t("model"), h(f.model)], [t("plate"), h(f.plate)], [t("km"), h(number(+String(f.km).replace(/[.\s]/g, "")))],
         [t("fuel"), h(t(f.fuel))], [t("maker"), h(f.maker)], [t("approval"), h(f.approval)], [t("serial"), h(f.serial)], [t("capacity"), h(f.capacity)]])}</section>
       <section class="panel calc"><h2>${h(t("calc"))}</h2><p class="big">${h(date(due.expiry))}</p>${why(due)}</section>
       <p class="msg soon">${h(t("forever"))}</p>
-      <div class="actions"><button data-act="edit">${h(t("edit"))}</button><button class="primary" data-act="sign" ${other ? "disabled" : ""}>${h(t("sign"))}</button></div>`;
+      <div class="actions"><button data-act="edit">${h(t("edit"))}</button><button class="primary" data-act="sign" ${stop ? "disabled" : ""}>${h(t("sign"))}</button></div>`;
   }
 
   function ownerPage() {
