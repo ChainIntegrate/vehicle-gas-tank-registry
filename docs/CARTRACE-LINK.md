@@ -20,7 +20,8 @@ Status: **proposal, not yet discussed with CarTrace** (22 December 2026). CarTra
 
 ## 2. How a tank is recorded in the pilot
 
-1. In its settings the business has the "gas systems" level open.
+1. In its settings the business has the "gas systems" level, opened by ChainIntegrate. A dealer with "tank data"
+   records a tank already on the car in the same way.
 2. The installer enters the car (VIN) and the tank (approval and serial number).
 3. CarTrace turns the VIN into `vehicleId`, and asks this project's service for the `tankId`.
 4. The installer signs one record on the car, with the tank block encrypted inside.
@@ -39,12 +40,13 @@ R-1, R-2 and R-5 concerned a second site and are withdrawn; numbers are not reus
 | R-6 | Levels in the business's settings, "gas systems" among them | Each business sees only what it does | Every function shown to everyone |
 | R-7 | `tankId` asked by CarTrace's server to this project's service, never by the browser | The key stays here, and manufacturers will use the same service | The key inside CarTrace: one service fewer, but manufacturers would depend on CarTrace |
 | R-8 | Deadline rules taken from this project, with their version written in the record | One source for the rules | A copy kept by hand: the two would drift apart |
+| R-9 | The level written in each record with ChainIntegrate's signature and its dates | The public role may say "tyre shop" on a gas job, and the server cannot read the encrypted record to refuse it | A list of levels asked to the server when reading: simpler, but it would not prove what was in force on the day |
 
-R-4 and R-6 come first: they shape CarTrace's business area, not built yet.
+R-4, R-6 and R-9 come first: they shape CarTrace's business area, not built yet.
 
-**To decide in R-6**: who opens a level. Proposed: the business asks for it in its settings and ChainIntegrate opens
-"gas systems" after checking the accreditation, because the owner relies on it. Opening a level changes what the
-business sees; its public role stays "workshop" in the pilot.
+**R-6 in detail** (D-16): the business asks, ChainIntegrate opens. Several levels together, one public role. Two of
+them concern gas: "tank data" and "gas systems" (D-17, proposed). The administrator chooses which levels each
+phone uses. All the cases: [COMBINATIONS.md](COMBINATIONS.md).
 
 ## 4. What each side may rely on
 

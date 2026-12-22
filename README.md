@@ -31,6 +31,7 @@ document or inspection required by law.
 | [docs/DESIGN.md](docs/DESIGN.md) | How it should work: roles, data, encryption, contracts, pilot, open points |
 | [docs/DECISIONS.md](docs/DECISIONS.md) | Every decision with its alternatives, reasons and status |
 | [docs/CARTRACE-LINK.md](docs/CARTRACE-LINK.md) | What passes between this project and CarTrace |
+| [docs/COMBINATIONS.md](docs/COMBINATIONS.md) | Which business may record what, and the gaps found |
 | [docs/REGULATIONS.md](docs/REGULATIONS.md) | Italian and European rules on LPG and CNG tanks, with sources and what is still to verify |
 | [docs/AUDIT.md](docs/AUDIT.md) | Register of the reviews |
 | [CLAUDE.md](CLAUDE.md) | Working rules of the repository |
