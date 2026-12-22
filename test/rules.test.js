@@ -14,6 +14,27 @@ test("CNG: the deadline is the one on the tag, never calculated", () => {
   assert.equal(R.deadline("cng", "factory", all).expiry, "2028-06-30");
   assert.equal(R.deadline("cng", "factory", { registration: "2020-01-01" }), null);
 });
+test("a date still to come or unknown gives a reason, never an estimate", () => {
+  assert.deepEqual(R.due("lpg", "factory", all, "waiting"), { expiry: null, start: null, basis: "registration", state: "waiting", provisional: false });
+  assert.equal(R.due("lpg", "retrofit", {}, "unknown").basis, "inspection");
+  assert.equal(R.due("cng", "factory", {}, "unknown").basis, "tag");
+  assert.equal(R.due("lpg", "factory", all, "known").expiry, "2027-03-10");
+});
+test("which answers are offered", () => {
+  assert.deepEqual(R.dateStates("lpg", "replaced", "replacement"), ["known"]);
+  assert.deepEqual(R.dateStates("lpg", "new", "retrofit"), ["known", "waiting"]);
+  assert.deepEqual(R.dateStates("lpg", "found", "factory"), ["known", "waiting", "unknown"]);
+  assert.deepEqual(R.dateStates("cng", "found", "factory"), ["known", "unknown"]);
+});
+test("two businesses, different dates: the nearest is shown, for the present tank only", () => {
+  const r = (code, expiry) => ({ code, due: { expiry } });
+  let s = R.shown([r("A", "2030-01-01"), r("A", "2029-01-01"), r("OLD", "2020-01-01")]);
+  assert.equal(s.record.due.expiry, "2029-01-01"); assert.equal(s.differ, true);
+  s = R.shown([r("A", null), r("A", "2029-01-01")]);
+  assert.equal(s.record.due.expiry, "2029-01-01"); assert.equal(s.differ, false);
+  assert.equal(R.shown([r("A", null)]).record.due.expiry, null);
+  assert.equal(R.shown([]), null);
+});
 test("no date, no deadline", () => {
   assert.equal(R.deadline("lpg", "factory", {}), null);
   assert.equal(R.deadline("lpg", "retrofit", { registration: "2020-01-01" }), null);

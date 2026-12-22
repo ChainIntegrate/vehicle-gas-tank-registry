@@ -45,3 +45,7 @@ input[aria-invalid="true"] { border-color: var(--err); } .err { color: var(--err
 .pick { min-width: min(100%, 260px); }
 footer { margin-top: 28px; padding-top: 14px; border-top: 1px solid var(--line); font-size: .85rem; }
 @media (min-width: 560px) { .grid { grid-template-columns: 1fr 1fr; } .wide { grid-column: 1 / -1; } .choices { grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); } .panel { padding: 22px; } }
+.level { margin-top: 10px; } .tag.on { color: var(--brand); } .note { border-left: 3px solid var(--brand); padding: 4px 0 4px 14px; margin: 14px 0; }
+.gauge.none { border-style: dashed; }
+@media (max-width: 520px) { .seg { order: 3; width: 100%; } .seg button { flex: 1; padding: 6px 4px; font-size: .9rem; } }
+@media (max-width: 359px) { .seg button { font-size: .8rem; padding: 6px 2px; } }

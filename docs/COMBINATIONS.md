@@ -74,10 +74,10 @@ The owner's note, marked "entered by the owner", creates no tank and is never sh
 
 | # | Gap | Answer | Status |
 |---|---|---|---|
-| G-1 | The starting date does not exist yet: car not registered, or new system waiting for its inspection | The tank is recorded with the deadline "waiting for the date"; a second record adds it. The page reminds the business | In the format, §4.2 |
-| G-2 | The starting date exists but nobody knows it | "Deadline not known", never an estimate. The page says which paper to look for | In the format, §4.2 |
+| G-1 | The starting date does not exist yet: car not registered, or new system waiting for its inspection | The tank is recorded with the deadline "waiting for the date"; a second record adds it. The page reminds the business | In the format, §4.2, and in the demo |
+| G-2 | The starting date exists but nobody knows it | "Deadline not known", never an estimate. The page says which paper to look for | In the format, §4.2, and in the demo |
 | G-3 | Serial number not readable | Recorded without a code, marked as such. It cannot match any other record until the serial is read. Never an invented code | In the format, §4.2 |
-| G-4 | Two businesses give different data for the same tank | Both stay visible. The deadline shown is the earlier one, with a notice, until a business with "gas systems" confirms | Proposed |
+| G-4 | Two businesses give different data for the same tank | Both stay visible. The deadline shown is the earlier one, with a notice, until a business with "gas systems" confirms | Proposed, shown in the demo |
 | G-5 | The tank is replaced elsewhere, or the car sold: the first installer still sees it as due and reminds the wrong person | The list lets the installer close a tank as "no longer followed"; the message says to ignore it if already done | Message in the demo; the rest proposed |
 | G-6 | The public role says "tyre shop" on a gas job: the owner cannot tell whether it was entitled to it | Every tank record carries the level in force, signed by ChainIntegrate with its dates; the car's story shows "authorized for gas systems" | Proposed, R-9 |
 | G-7 | Records are encrypted: the server cannot refuse a gas record from a business without the level | The page does not offer it, and whoever reads the record checks the signed level (G-6) and shows it as not authorized if missing | Proposed, R-9 |

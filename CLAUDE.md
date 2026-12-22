@@ -1,5 +1,10 @@
 # Working rules
 
+## Where we are
+
+`docs/STATUS.md` says what is done, what is awaited and how to resume. Read it first when the project is taken up
+again or when asked at what point it is; update it at the end of each stretch of work.
+
 ## This repository is public
 
 - No sensitive data, ever, in files, commit messages, issues or examples: names of customers, prospects or

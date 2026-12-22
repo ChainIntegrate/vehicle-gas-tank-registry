@@ -45,6 +45,29 @@
     return { expiry: addYears(start, LPG_YEARS), start, basis, rule: RULE_VERSION, provisional: origin === "replacement" };
   }
 
+  const basisOf = (fuel, origin) => (fuel === "cng" ? "tag" : { factory: "registration", retrofit: "inspection", replacement: "fitting" }[origin]);
+
+  // What may be said of the starting date (docs/COMBINATIONS.md, G-1 and G-2): known, still to come, or unknown.
+  function dateStates(fuel, op, origin) {
+    if (op === "replaced") return ["known"];
+    if (op === "new") return fuel === "cng" ? ["known"] : ["known", "waiting"];
+    return fuel === "lpg" && origin === "factory" ? ["known", "waiting", "unknown"] : ["known", "unknown"];
+  }
+  // The deadline, or the reason why there is none yet: never an estimate.
+  function due(fuel, origin, dates, when) {
+    const basis = basisOf(fuel, origin);
+    if (when === "waiting" || when === "unknown") return { expiry: null, start: null, basis, state: when, provisional: false };
+    return deadline(fuel, origin, dates);
+  }
+  // The deadline to show for a car (G-4): of the records on its present tank, the earliest date known.
+  // `records`: the latest first, each with { code, due }.
+  function shown(records) {
+    const cur = records[0];
+    if (!cur) return null;
+    const dated = records.filter((r) => r.code === cur.code && r.due.expiry).sort((a, b) => (a.due.expiry < b.due.expiry ? -1 : 1));
+    return { record: dated[0] || cur, differ: new Set(dated.map((r) => r.due.expiry)).size > 1 };
+  }
+
   function status(expiry, today) {
     const days = daysBetween(today, expiry);
     return { days, level: days < 0 ? "over" : days <= SOON_DAYS ? "soon" : "ok" };
@@ -69,6 +92,6 @@
     return h(a).slice(0, 4) + "-" + h(a).slice(4) + "-" + h(b).slice(0, 4);
   }
 
-  const api = { RULE_VERSION, DOCUMENT_DAYS, SOON_DAYS, parse, addYears, addDays, daysBetween, deadline, status, normalize, vinProblem, demoTankCode };
+  const api = { RULE_VERSION, DOCUMENT_DAYS, SOON_DAYS, parse, addYears, addDays, daysBetween, deadline, due, dateStates, shown, status, normalize, vinProblem, demoTankCode };
   if (typeof module !== "undefined") module.exports = api; else root.Rules = api;
 })(typeof self !== "undefined" ? self : this);

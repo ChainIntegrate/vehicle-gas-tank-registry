@@ -46,7 +46,8 @@ R-4, R-6 and R-9 come first: they shape CarTrace's business area, not built yet.
 
 **R-6 in detail** (D-16): the business asks, ChainIntegrate opens. Several levels together, one public role. Two of
 them concern gas: "tank data" and "gas systems" (D-17). The administrator chooses which levels each
-phone uses. All the cases: [COMBINATIONS.md](COMBINATIONS.md).
+phone uses. All the cases: [COMBINATIONS.md](COMBINATIONS.md). A structure for the whole business area:
+[BUSINESS-AREA.md](BUSINESS-AREA.md).
 
 ## 4. What each side may rely on
 
