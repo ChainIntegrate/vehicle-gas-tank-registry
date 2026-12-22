@@ -58,7 +58,7 @@ the repository. Same rule as CarTrace and GasTrace.
 |---|---|---|
 | Rule | One deadline | Periods that depend on type, approval and maker |
 | Who works on it | Ordinary installers, if accredited | A dedicated circuit to be understood |
-| Data already written down | Yes, in the workshop's declaration | To verify |
+| Data already written down | Most, in the workshop's declaration; the serial is on the tank and its certificate | To verify |
 | Reason to adopt | The workshop gets the replacement job | Less clear |
 
 Against: it leaves out the case with the more frequent deadlines. The data model covers both from the start,

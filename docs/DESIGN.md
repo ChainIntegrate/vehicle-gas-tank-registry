@@ -2,7 +2,7 @@
 
 Status: **first draft, before any code** (22 December 2026). What is proposed here and not yet accepted is
 marked with its entry in [DECISIONS.md](DECISIONS.md). Legal rules refer to the rows of
-[REGULATIONS.md](REGULATIONS.md), none of which is verified yet. "CarTrace §n" is its
+[REGULATIONS.md](REGULATIONS.md), where each has its status. "CarTrace §n" is its
 [`docs/DESIGN.md`](https://github.com/ChainIntegrate/MyCarBookService/blob/main/docs/DESIGN.md).
 
 ## 1. The problem
@@ -56,10 +56,10 @@ Inside the encrypted record of a CarTrace service. Draft, version 1:
 | `fuel` | `lpg` or `cng` | |
 | `event` | `installed`, `replaced`, `inspected`, `removed`, `scrapped` | |
 | `origin` | `factory` or `retrofit` | Decides the starting date (L3) |
-| `tank` | Make, approval number, serial, capacity, shape | As in the declaration (L9) |
-| `plateDate` | Year and month on the plate | Labelled as approval date, never as expiry (L5) |
+| `tank` | Make, approval number, capacity, shape; serial number | The first four are in the declaration (L13); the serial is read on the tank or its certificate |
+| `plateDate` | Year and month on the plate | Labelled as approval date, never as expiry (L8) |
 | `previousTank` | Same fields, for a replacement | The serial may be unknown |
-| `start` | Starting date and its basis: first registration, inspection, installation | |
+| `start` | Starting date and its basis: first registration, inspection, installation | For a replacement also the declaration and sticker dates (L4, L17) |
 | `expiry` | Resulting date, rule, version of the rule | D-12 |
 | `declaration` | Encrypted copy of the workshop's declaration | Optional |
 
@@ -70,7 +70,8 @@ A car may have more than one tank or cylinder, common with CNG: one block for ea
 `made → installed → (inspected…) → removed → scrapped`
 
 - **Replaced**: one record closes the old tank and opens the new one.
-- **Moved to another car**: refused or flagged according to the rules (C8). For LPG, to verify.
+- **Moved to another car**: refused or flagged according to the rules (C8). On a car born with LPG the new tank
+  must be factory-new (L19).
 - **Unknown past**: a first record on a car that already has its tank is a normal start. It is marked
   "recorded on…", so that nobody takes it for the installation.
 - **Mistakes**: never overwritten; a correcting record refers to the earlier one (CarTrace §4.4).
@@ -96,7 +97,8 @@ replacements. Without the workshop's prices and without the previous owner's dat
 2. The installer confirms it: the professional signs, the app suggests.
 3. In the pilot the installer's page, opened with its key, lists the deadlines to come and prepares the message
    to the customer (D-11).
-4. After a replacement, the app also reminds of the update of the registration document (L12).
+4. After a replacement, the app also reminds of the update of the registration document, due
+   within thirty days (L16).
 
 Contacting customers needs a legal basis: to be settled with an adviser before real use.
 
@@ -131,7 +133,7 @@ manufacturer's (R1).
 
 **Needed before starting**
 
-1. LPG rules verified: L2 to L4 and L8 to L12.
+1. The two LPG points still open: start of a replacement tank (L4), revision or replacement (L5).
 2. A way for the workshop to record. Two routes: wait for CarTrace's business area and add the tank block to it,
    or build here a minimal page on CarTrace's service. The first avoids building twice; the second does not
    wait. To agree with CarTrace.
@@ -150,7 +152,7 @@ a review of the design.
 
 ## 10. Open points
 
-1. Starting date for a replacement tank (L4).
+1. Starting date for a replacement tank (L4), and whether replacement is the only way at ten years (L5).
 2. Shared registry or one per manufacturer (D-09).
 3. Route for the pilot's recording page (§9).
 4. Uniqueness and format of serial numbers (§4.1).
