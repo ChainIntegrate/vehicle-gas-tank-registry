@@ -54,14 +54,14 @@ Inside the encrypted record of a CarTrace service. Draft, version 1:
 |---|---|---|
 | `v` | Format version | |
 | `fuel` | `lpg` or `cng` | |
-| `event` | `installed`, `found`, `replaced`, `inspected`, `requalified`, `removed`, `scrapped` | `found`: already on the car when first recorded |
+| `event` | `installed`, `found`, `replaced`, `inspected`, `requalified`, `removed`, `refitted`, `scrapped` | `found`: already on the car when first recorded. `refitted`: taken off for a repair and put back, same deadline |
 | `origin` | `factory` or `retrofit` | Decides the starting date (L3) |
 | `tank` | Make, approval number, capacity, shape; serial number | The first four are in the declaration (L13); the serial is read on the tank or its certificate |
 | `plateDate` | Year and month on the plate | Labelled as approval date, never as expiry (L8) |
-| `tankId`, `salt` | The tank's code and a random value | For the later commitment (§7.3) |
+| `tankId`, `salt` | The tank's code and a random value | For the later commitment (§7.3). Absent, with `serial` marked unreadable, when the serial cannot be read |
 | `previousTank` | Same fields, for a replacement | The serial may be unknown |
 | `start` | Starting date and its basis: first registration, inspection, installation | For a replacement also the declaration and sticker dates (L4, L17) |
-| `expiry` | Resulting date, rule, version of the rule | D-12 |
+| `expiry` | Resulting date, rule, version of the rule; or `waiting` (the starting date is still to come) or `unknown` | D-12. Never an estimate |
 | `declaration` | Encrypted copy of the workshop's declaration | Optional |
 
 The record holds a list: a car may have more than one tank or cylinder, common with CNG.
@@ -83,6 +83,8 @@ The record holds a list: a car may have more than one tank or cylinder, common w
 In the pilot, the same as any CarTrace service: that a workshop recorded something on an opaque car, and when.
 Nothing says that it concerns a gas tank. In the full version a public "gas installer" role reveals more: the
 car behind the code has a gas system. To be weighed when the roles are designed.
+
+Who may record each event, and the cases checked: [COMBINATIONS.md](COMBINATIONS.md).
 
 ## 5. Reading and sharing
 
@@ -106,7 +108,8 @@ Contacting customers needs a legal basis: to be settled with an adviser before r
 
 ## 7. How tank, car and businesses are joined
 
-The register is built around the installers (D-09). The mechanism below is proposed (D-14).
+The register is built around the installers (D-09). The mechanism is D-14; what is agreed with CarTrace is in
+[CARTRACE-LINK.md](CARTRACE-LINK.md).
 
 ### 7.1 The two codes
 
@@ -135,7 +138,7 @@ One record in the installer's CarTrace register (`recordService`):
 
 ### 7.3 Later: the manufacturer
 
-1. It gets a register of its own, and enters each tank it makes: `tankId` public, data encrypted.
+1. On a site of its own (D-15), it gets a register and enters each tank it makes: `tankId` public, data encrypted.
 2. Tanks already fitted match by themselves: same tank, same code.
 3. To know on which car a tank is, installers send the platform the pair `tankId`–`vehicleId`. A new version of the
    installer's record carries a public commitment, `keccak256(tankId, salt)`: the platform checks the pair against
@@ -181,7 +184,8 @@ manufacturer's (R1).
 **Needed before starting**
 
 1. The two LPG points still open: start of a replacement tank (L4), revision or replacement (L5).
-2. CarTrace's business area, with the tank block added to it (D-07): to agree with CarTrace.
+2. The link agreed with CarTrace, R-4 and R-6 first ([CARTRACE-LINK.md](CARTRACE-LINK.md)), and its business area
+   with the "gas systems" level (D-15).
 3. The format of §4.2, tried on a few real declarations kept out of this repository.
 4. Privacy: roles, notice to customers, legal basis for reminders.
 5. One installer accredited for LPG tank replacement.
@@ -194,17 +198,17 @@ the decision on the full version.
 **What to measure**: time to record one tank, share of jobs recorded, customers back before the deadline,
 owners who register.
 
-**Towards the full version**: useful results from the pilot, a manufacturer willing to take part, D-13 and D-14 settled,
+**Towards the full version**: useful results from the pilot, a manufacturer willing to take part, D-13 decided,
 a review of the design.
 
 ## 10. Open points
 
 1. Starting date for a replacement tank (L4), and whether replacement is the only way at ten years (L5).
-2. The joint between tank, car and businesses (D-14).
-3. CarTrace's timetable for its business area (§9).
+2. The requests to CarTrace (CARTRACE-LINK §3).
+3. The signed proof of a level: its form and how long it lasts (R-9).
 4. Uniqueness and format of serial numbers (§4.1).
-5. Where the service that computes `tankId` lives, and who keeps its key.
-6. Who confirms a tank when owner and installer disagree.
+5. Hosting of the service that computes `tankId`, and the copy of its key (R-7).
+6. Who confirms a tank when owner and installer, or two businesses, disagree (COMBINATIONS, G-4).
 7. Privacy roles and legal basis, recalls included.
 8. Business model: discussed outside this repository.
 9. Trademark check of the name (D-03).

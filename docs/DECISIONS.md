@@ -13,14 +13,17 @@ decision is not rewritten: a new one supersedes it.
 | D-04 | Built on CarTrace: the car is identified by its `vehicleId` | Accepted, 22 Dec 2026 |
 | D-05 | Languages and words | Accepted, 22 Dec 2026 |
 | D-06 | LPG starts; CNG is part of the project, on the same structure | Accepted, 22 Dec 2026 |
-| D-07 | Pilot without new contracts, in CarTrace's business area | Accepted, 22 Dec 2026 |
+| D-07 | Pilot without new contracts | Accepted, 22 Dec 2026 |
 | D-08 | The tank is an object of its own | Accepted, 22 Dec 2026 |
 | D-09 | The register is built around the installers; manufacturers join later | Accepted, 22 Dec 2026 |
 | D-10 | The link between tank and car is not public | Accepted, 22 Dec 2026 |
 | D-11 | The installer sends the reminders in the pilot | Accepted, 22 Dec 2026 |
 | D-12 | The expiry is calculated and explained | Accepted, 22 Dec 2026 |
 | D-13 | Recalls go through the platform | Deferred until after the pilot |
-| D-14 | How tank, installer, manufacturer and car are joined | Proposed |
+| D-14 | How tank, installer, manufacturer and car are joined | Accepted, 22 Dec 2026 |
+| D-15 | The tank register here, the installer's pages in CarTrace | Accepted, 22 Dec 2026; the link is to agree with CarTrace |
+| D-16 | ChainIntegrate opens the levels; a business may have several | Accepted, 22 Dec 2026 |
+| D-17 | The dealer too can create a tank; two gas levels | Accepted, 22 Dec 2026 |
 
 ## D-01 · A separate public repository
 
@@ -145,7 +148,7 @@ The three can coexist later. The owner's phone is the natural second step.
 
 Deferred until a manufacturer takes part. The structure of D-14 keeps this way open.
 
-## D-14 · How tank, installer, manufacturer and car are joined (proposed)
+## D-14 · How tank, installer, manufacturer and car are joined
 
 The joint is not a place where everyone writes: it is the **tank's code** (`tankId`), computed by the service from
 approval and serial number, and always the same for the same tank. As CarTrace does with the car's code, each
@@ -156,14 +159,14 @@ business writes in its own register and the pieces meet through the codes.
 | | For | Against |
 |---|---|---|
 | A shared contract, one token per tank | One place, one current state | Who holds the token, who may change it, disputes between installers; a new contract before the pilot |
-| **One register per installer, joined by the code** (recommended) | CarTrace's model; each installer owns its data; works in the pilot; a manufacturer adds a register of its own | The state of a tank is computed by reading several registers |
+| **One register per installer, joined by the code** (chosen) | CarTrace's model; each installer owns its data; works in the pilot; a manufacturer adds a register of its own | The state of a tank is computed by reading several registers |
 
 **How the installation is recorded**
 
 | | For | Against |
 |---|---|---|
 | Two records, one for the car and one for the tank | Each history is public on its own side | Same installer, same minute: whoever knows the tank's code finds the car, against D-10 |
-| **One record, on the car, with the tank sealed inside** (recommended) | One signature; nothing to correlate; the owner receives it as any CarTrace record | From the tank's side the car is found only by the installer or through the platform |
+| **One record, on the car, with the tank sealed inside** (chosen) | One signature; nothing to correlate; the owner receives it as any CarTrace record | From the tank's side the car is found only by the installer or through the platform |
 
 **When the manufacturer joins**, it enters its tanks in its own register: code public, data encrypted. A tank
 already recorded by an installer has the same code, so the two match with no migration. The match is made by the
@@ -172,3 +175,39 @@ platform from pairs of codes that installers send (DESIGN §7.3), never by the m
 What it costs: the platform would know which opaque tank is on which opaque car. In the pilot it does not need
 to, so the pairs are not collected; installers can send them later, since they keep their own data. An installer
 that has left cannot.
+
+## D-15 · The tank register here, the installer's pages in CarTrace
+
+| | For | Against |
+|---|---|---|
+| Everything inside CarTrace | One project | Manufacturers and tank rules are foreign to a product about cars |
+| A separate site for installers | Its own pace; a product of its own | A workshop that also does servicing would use two sites; sign-in, keys and recording built twice; two places to protect |
+| **Tank register here, pages in CarTrace** (chosen) | One site and one key for the workshop; each project keeps its subject | The pilot waits for CarTrace's business area |
+
+- In CarTrace a business asks for the **levels** it needs in its settings (D-16); "gas systems" is one of them.
+- This project makes the tank: code, format, deadline rules. CarTrace joins it to the car.
+- **Manufacturers get a site of their own**, here, when they come: their work is far from that of owners, dealers
+  and workshops.
+- The two projects keep separate repositories and conversations; what passes between them is
+  [CARTRACE-LINK.md](CARTRACE-LINK.md).
+
+## D-16 · ChainIntegrate opens the levels; a business may have several
+
+- **The business opens them itself**: immediate, but anyone could present itself as a gas installer.
+- **ChainIntegrate opens them on request** (chosen): one more step, and the owner can rely on it.
+
+Real businesses mix activities: tyre shop and body shop, tyre shop and gas installer. The register keeps one public
+role, the main activity; the levels add up. All the cases: [COMBINATIONS.md](COMBINATIONS.md).
+
+## D-17 · The dealer too can create a tank; two gas levels
+
+A car often meets the dealer before any installer: a new car born with LPG, or a used one with a tank already
+fitted.
+
+- **Only installers create tanks**: every tank seen by an accredited business, but the dealer's cars stay out until
+  their first gas job, years later.
+- **The dealer too** (chosen): the tank exists from the sale.
+
+Two levels follow. "Tank data" records the tank found on the car; "gas systems", for accredited businesses, also
+records fitting, replacement and removal. With a single level, either a dealer could sign a replacement it may not
+do, or a dealer without accreditation could not create a tank.
