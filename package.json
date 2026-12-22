@@ -1,0 +1,12 @@
+{
+  "name": "vehicle-gas-tank-registry",
+  "version": "0.0.1",
+  "private": true,
+  "description": "Verifiable history of LPG and CNG vehicle tanks, linked to CarTrace. Design and demo.",
+  "license": "SEE LICENSE IN LICENSE",
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "build:demo": "node scripts/build-demo.js",
+    "test": "node --test test/rules.test.js"
+  }
+}

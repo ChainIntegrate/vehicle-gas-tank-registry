@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>TankTrace · Demo</title>
+<style>
+/* CarTrace's colours, so that the two products read as one family. System fonts: nothing is loaded. */
+:root { --bg: #07090c; --field: #0b0f14; --panel: #10161d; --line: #1c2630; --edge: #55687a; --text: #eef2f5; --dim: #9aa8b3; --brand: #22b8c9; --ok: #3ecf8e; --warn: #f3b74f; --err: #ff7d7d; color-scheme: dark; }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--text); font: 16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; -webkit-text-size-adjust: 100%; }
+#app { max-width: 760px; margin: 0 auto; padding: 0 16px calc(32px + env(safe-area-inset-bottom)); }
+main { outline: none; }
+h1 { font-size: clamp(1.5rem, 5.5vw, 2rem); line-height: 1.15; letter-spacing: -.02em; margin: 0 0 4px; text-wrap: balance; }
+h2 { font-size: 1.1rem; margin: 0 0 8px; } h3 { font-size: .95rem; margin: 16px 0 6px; color: var(--dim); font-weight: 600; }
+p { margin: 0 0 8px; } small { display: block; font-size: .8rem; color: var(--dim); }
+.soft { color: var(--dim); } .mono { font-family: ui-monospace, Menlo, monospace; font-size: .92em; overflow-wrap: anywhere; }
+.vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.demo { margin: 0 -16px; padding: 8px 16px; background: rgba(243, 183, 79, .1); color: var(--warn); font-size: .85rem; text-align: center; }
+.top { display: flex; align-items: center; gap: 10px 14px; flex-wrap: wrap; padding: 14px 0; border-bottom: 1px solid var(--line); margin-bottom: 20px; }
+.logo { font-size: 1.2rem; font-weight: 750; margin-right: auto; } .logo b { color: var(--brand); }
+.seg { display: flex; border: 1px solid var(--line); border-radius: 999px; padding: 3px; }
+.seg button { background: none; color: var(--dim); min-height: 38px; padding: 6px 14px; } .seg button[aria-pressed="true"] { background: var(--panel); color: var(--text); box-shadow: inset 0 0 0 1px var(--brand); }
+.head { display: flex; justify-content: space-between; align-items: flex-end; gap: 14px; flex-wrap: wrap; margin-bottom: 16px; }
+button { font: inherit; font-weight: 650; border: 0; border-radius: 999px; min-height: 44px; padding: 10px 20px; cursor: pointer; background: var(--line); color: var(--text); }
+button.primary { background: var(--brand); color: #041015; } button:disabled { opacity: .45; cursor: not-allowed; }
+button.link, button.lang { background: none; color: var(--brand); padding: 8px 0; font-weight: 600; }
+button.link:first-child { margin-bottom: 4px; }
+:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
+input, select { width: 100%; font: inherit; color: var(--text); background: var(--field); border: 1px solid var(--edge); border-radius: 10px; padding: 11px 12px; min-height: 46px; }
+input[aria-invalid="true"] { border-color: var(--err); } .err { color: var(--err); }
+.search { display: block; margin-bottom: 14px; }
+.list, .story { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.item { width: 100%; text-align: left; display: grid; gap: 3px; border: 1px solid var(--line); border-radius: 14px; background: var(--panel); padding: 14px 16px; font-weight: 400; }
+.item:hover { border-color: var(--brand); }
+.item-top { display: flex; justify-content: space-between; align-items: center; gap: 10px; } .item-top h2 { margin: 0; }
+.tag { font-size: .8rem; font-weight: 600; padding: 2px 10px; border-radius: 999px; border: 1px solid currentColor; white-space: nowrap; color: var(--dim); }
+.tag.ok { color: var(--ok); } .tag.soon { color: var(--warn); } .tag.over { color: var(--err); }
+.panel { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 18px 16px; margin: 0 0 14px; }
+.big { font-size: clamp(1.5rem, 6vw, 2.1rem); font-weight: 700; letter-spacing: -.02em; line-height: 1.2; margin: 4px 0; font-variant-numeric: tabular-nums; }
+.gauge { height: 14px; border-radius: 999px; background: var(--field); border: 1px solid var(--edge); padding: 2px; margin: 12px 0 4px; }
+.gauge i { display: block; height: 100%; min-width: 3px; border-radius: 999px; background: var(--ok); } .gauge.soon i { background: var(--warn); } .gauge.over i { background: var(--err); }
+.details { display: grid; grid-template-columns: minmax(110px, max-content) 1fr; gap: 8px 16px; margin: 0 0 10px; } .details dt { color: var(--dim); } .details dd { margin: 0; overflow-wrap: anywhere; }
+.grid { display: grid; gap: 12px 14px; margin-top: 12px; } .grid label > span, .pick > span { display: block; font-size: .92rem; color: var(--dim); margin-bottom: 4px; } .grid small { margin-top: 4px; }
+.grid + .soft { margin-top: 10px; font-size: .9rem; }
+.choices { display: grid; gap: 8px; } .choice { display: flex; align-items: center; gap: 10px; border: 1px solid var(--edge); border-radius: 10px; padding: 10px 12px; min-height: 46px; cursor: pointer; }
+.choice:has(:checked) { border-color: var(--brand); box-shadow: inset 0 0 0 1px var(--brand); } .choice input { width: 18px; min-height: 0; height: 18px; margin: 0; accent-color: var(--brand); flex: none; }
+.actions { display: flex; gap: 10px; flex-wrap: wrap; } .actions button { flex: 1 1 180px; }
+.quote { white-space: pre-line; background: var(--field); border-radius: 10px; padding: 12px 14px; }
+.msg { border: 1px solid currentColor; border-radius: 12px; padding: 12px 14px; margin: 0 0 14px; } .msg.ok { color: var(--ok); } .msg.soon { color: var(--warn); } .msg.over { color: var(--err); } .msg p { margin: 4px 0 0; color: var(--text); }
+.story li { display: grid; gap: 2px; padding: 0 0 12px; border-bottom: 1px solid var(--line); } .story li:last-child { border: 0; padding: 0; } .seal { color: var(--ok); font-size: .88rem; }
+.pick { min-width: min(100%, 260px); }
+footer { margin-top: 28px; padding-top: 14px; border-top: 1px solid var(--line); font-size: .85rem; }
+@media (min-width: 560px) { .grid { grid-template-columns: 1fr 1fr; } .wide { grid-column: 1 / -1; } .choices { grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); } .panel { padding: 22px; } }
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+// The deadline rules, with no page around them: used by the demo and by the tests (test/rules.test.js).
+// Sources and status of each rule: docs/REGULATIONS.md (L2-L4 for LPG, C11 for CNG).
+(function (root) {
+  "use strict";
+  const RULE_VERSION = "it-lpg-1";
+  const LPG_YEARS = 10;
+  const DOCUMENT_DAYS = 30; // L16: the holder applies within thirty days of the change
+  const SOON_DAYS = 90;
+
+  // Dates are "YYYY-MM-DD" strings, computed in UTC so that no time zone moves them.
+  function parse(d) {
+    const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(d || ""));
+    if (!m) return null;
+    const t = new Date(Date.UTC(+m[1], +m[2] - 1, +m[3]));
+    return t.getUTCMonth() === +m[2] - 1 && t.getUTCDate() === +m[3] ? t : null;
+  }
+  const iso = (t) => t.toISOString().slice(0, 10);
+
+  function addYears(d, years) {
+    const t = parse(d);
+    if (!t) return null;
+    const month = t.getUTCMonth();
+    t.setUTCFullYear(t.getUTCFullYear() + years);
+    if (t.getUTCMonth() !== month) t.setUTCDate(0); // 29 February: the last day of February
+    return iso(t);
+  }
+  function addDays(d, days) {
+    const t = parse(d);
+    if (!t) return null;
+    t.setUTCDate(t.getUTCDate() + days);
+    return iso(t);
+  }
+  const daysBetween = (from, to) => Math.round((parse(to) - parse(from)) / 86400000);
+
+  // origin: "factory" (the tank the car was born with), "retrofit" (fitted with a later system),
+  // "replacement" (a tank that took another's place).
+  // dates: { registration, inspection, fitting, tag }
+  function deadline(fuel, origin, dates) {
+    if (fuel === "cng") {
+      return parse(dates.tag) ? { expiry: dates.tag, start: null, basis: "tag", rule: "tag", provisional: false } : null;
+    }
+    const basis = { factory: "registration", retrofit: "inspection", replacement: "fitting" }[origin];
+    const start = basis && dates[basis];
+    if (!parse(start)) return null;
+    return { expiry: addYears(start, LPG_YEARS), start, basis, rule: RULE_VERSION, provisional: origin === "replacement" };
+  }
+
+  function status(expiry, today) {
+    const days = daysBetween(today, expiry);
+    return { days, level: days < 0 ? "over" : days <= SOON_DAYS ? "soon" : "ok" };
+  }
+
+  const normalize = (s) => String(s || "").toUpperCase().replace(/[^A-Z0-9]/g, "");
+  function vinProblem(vin) {
+    const v = normalize(vin);
+    if (v.length !== 17) return "length";
+    return /[IOQ]/.test(v) ? "letters" : null;
+  }
+  // DEMO ONLY: a short code that is the same for the same approval and serial. The real one is computed by the
+  // service with a secret key (docs/DESIGN.md §4.1); this one hides nothing.
+  function demoTankCode(approval, serial) {
+    const s = normalize(approval) + "|" + normalize(serial);
+    let a = 0x811c9dc5, b = 0x9747b28c;
+    for (let i = 0; i < s.length; i++) {
+      a = Math.imul(a ^ s.charCodeAt(i), 0x01000193) >>> 0;
+      b = Math.imul(b ^ s.charCodeAt(s.length - 1 - i), 0x01000193) >>> 0;
+    }
+    const h = (n) => n.toString(16).toUpperCase().padStart(8, "0");
+    return h(a).slice(0, 4) + "-" + h(a).slice(4) + "-" + h(b).slice(0, 4);
+  }
+
+  const api = { RULE_VERSION, DOCUMENT_DAYS, SOON_DAYS, parse, addYears, addDays, daysBetween, deadline, status, normalize, vinProblem, demoTankCode };
+  if (typeof module !== "undefined") module.exports = api; else root.Rules = api;
+})(typeof self !== "undefined" ? self : this);
+
+// Every word of the demo, in Italian and English: the same keys in both (checked by scripts/build-demo.js).
+(function (root) {
+  "use strict";
+  const it = {
+    banner: "Demo con dati inventati. Le registrazioni restano in questa pagina e spariscono quando la chiudi.",
+    installer: "Installatore", owner: "Proprietario", view: "Vedi come",
+    tanksTitle: "I serbatoi che hai registrato", tanksLead: "In cima quelli da richiamare per primi.",
+    search: "Cerca per telaio, targa o matricola", none: "Nessun serbatoio trovato.", record: "Registra un serbatoio",
+    over: "Scaduto", soon: "In scadenza", ok: "Nei termini", past: "Sostituito",
+    inDays: "tra {n} giorni", inDay: "domani", today: "oggi", agoDays: "da {n} giorni", agoDay: "da ieri", inYears: "tra {n} anni", inYear: "tra un anno", inMonths: "tra {n} mesi",
+    deadline: "Scadenza", lpg: "GPL", cng: "Metano", back: "Indietro",
+    what: "Che cosa registri?", opReplaced: "Ho sostituito il serbatoio", opNew: "Ho installato un impianto nuovo", opFound: "Un serbatoio già montato",
+    car: "L'auto", vin: "Numero di telaio", vinHint: "17 caratteri, dal libretto o dal parabrezza. Viene trasformato in un codice anonimo e mai pubblicato.",
+    plate: "Targa", model: "Marca e modello", km: "Chilometri", fill: "Usa l'auto di esempio",
+    tank: "Il serbatoio", fuel: "Carburante", maker: "Marca", approval: "Numero di omologazione", serial: "Matricola",
+    serialHint: "Si legge sul serbatoio o sul certificato di conformità.", capacity: "Capacità (litri)",
+    plateNote: "La data stampata sulla targhetta di un serbatoio GPL è quella di omologazione: non serve per la scadenza.",
+    which: "Quale serbatoio è?", factory: "Quello con cui è nata l'auto", retrofit: "Montato dopo, con l'impianto", replacement: "Ne ha sostituito un altro",
+    registration: "Data di prima immatricolazione", inspection: "Data del collaudo dell'impianto", fitting: "Data di montaggio", tag: "Scadenza scritta sul cartellino della bombola",
+    calc: "La scadenza calcolata", calcEmpty: "Inserisci la data per vedere la scadenza.",
+    whyRegistration: "Dieci anni dalla prima immatricolazione ({d}), perché l'auto è nata con l'impianto a GPL.",
+    whyInspection: "Dieci anni dal collaudo dell'impianto ({d}), perché è stato montato dopo la prima immatricolazione.",
+    whyFitting: "Dieci anni dal montaggio di questo serbatoio ({d}).",
+    whyTag: "È la data scritta sul cartellino della bombola.",
+    provisional: "Data prudente: per un serbatoio sostituito la decorrenza è in corso di verifica.",
+    review: "Controlla", reviewTitle: "Controlla prima di firmare", forever: "Dopo la firma la registrazione non si modifica. Un errore si corregge con una nuova registrazione, e restano visibili entrambe.",
+    sign: "Firma e sigilla", edit: "Correggi", saved: "Registrazione firmata e sigillata.",
+    conflict: "Questo serbatoio risulta già montato su un'altra auto: {car}. Controlla la matricola. Se è stato spostato, registra prima la rimozione dall'altra auto.",
+    errRequired: "Compila questo campo.", errVinLength: "Il telaio ha 17 caratteri.", errVinLetters: "Il telaio non contiene le lettere I, O e Q.", errDate: "Controlla la data.", errFuture: "La data è nel futuro.",
+    code: "Codice del serbatoio", codeHint: "Sempre uguale per lo stesso serbatoio. Qui è un codice di esempio.",
+    signedBy: "Registrato da", on: "il", whyTitle: "Perché questa data",
+    message: "Messaggio per il cliente", messageHint: "Pronto da copiare. Lo mandi tu, come fai di solito.", copy: "Copia", copied: "Copiato",
+    msgBody: "Buongiorno, il serbatoio {fuel} della sua {car} ({plate}) ha la scadenza il {date}. Ci contatti per fissare un appuntamento.\n{who}",
+    msgOver: "Buongiorno, la scadenza del serbatoio {fuel} della sua {car} ({plate}) era il {date}. Ci contatti appena possibile per fissare un appuntamento.\n{who}",
+    replace: "Registra la sostituzione",
+    myCar: "La tua auto", ownerPick: "Auto", tankNow: "Il serbatoio montato", history: "La storia dell'impianto", empty: "Per quest'auto non ci sono ancora registrazioni.",
+    evReplaced: "Serbatoio sostituito", evNew: "Impianto installato", evFound: "Serbatoio registrato, era già montato", sealed: "Firmato e sigillato",
+    docTitle: "Aggiorna il libretto entro il {date}", docBody: "Dopo la sostituzione del serbatoio l'intestatario chiede l'aggiornamento entro trenta giorni. L'officina consegna i documenti necessari.",
+    disclaimer: "Qui trovi ciò che i professionisti hanno registrato. Non sostituisce i documenti e i controlli previsti dalla legge.",
+    foot: "Un progetto ChainIntegrate collegato a CarTrace. Nome provvisorio.",
+  };
+  const en = {
+    banner: "Demo with invented data. Records stay in this page and disappear when you close it.",
+    installer: "Installer", owner: "Owner", view: "View as",
+    tanksTitle: "The tanks you have recorded", tanksLead: "The first to call back are at the top.",
+    search: "Search by VIN, plate or serial number", none: "No tank found.", record: "Record a tank",
+    over: "Expired", soon: "Expiring soon", ok: "Within the term", past: "Replaced",
+    inDays: "in {n} days", inDay: "tomorrow", today: "today", agoDays: "{n} days ago", agoDay: "yesterday", inYears: "in {n} years", inYear: "in a year", inMonths: "in {n} months",
+    deadline: "Deadline", lpg: "LPG", cng: "CNG", back: "Back",
+    what: "What are you recording?", opReplaced: "I replaced the tank", opNew: "I installed a new system", opFound: "A tank already fitted",
+    car: "The car", vin: "VIN", vinHint: "17 characters, from the registration document or the windscreen. It becomes an anonymous code and is never published.",
+    plate: "Plate", model: "Make and model", km: "Mileage (km)", fill: "Use the example car",
+    tank: "The tank", fuel: "Fuel", maker: "Make", approval: "Approval number", serial: "Serial number",
+    serialHint: "Written on the tank or on its certificate of conformity.", capacity: "Capacity (litres)",
+    plateNote: "The date printed on an LPG tank's plate is its approval date: it does not give the deadline.",
+    which: "Which tank is it?", factory: "The one the car was built with", retrofit: "Fitted later, with the system", replacement: "It replaced another one",
+    registration: "Date of first registration", inspection: "Date of the system's inspection", fitting: "Date of fitting", tag: "Deadline written on the cylinder's tag",
+    calc: "The calculated deadline", calcEmpty: "Enter the date to see the deadline.",
+    whyRegistration: "Ten years from first registration ({d}), because the car was built with the LPG system.",
+    whyInspection: "Ten years from the system's inspection ({d}), because it was fitted after first registration.",
+    whyFitting: "Ten years from the fitting of this tank ({d}).",
+    whyTag: "It is the date written on the cylinder's tag.",
+    provisional: "Prudent date: for a replacement tank the starting date is being verified.",
+    review: "Review", reviewTitle: "Review before signing", forever: "Once signed, a record cannot be changed. A mistake is corrected with a new record, and both stay visible.",
+    sign: "Sign and seal", edit: "Edit", saved: "Record signed and sealed.",
+    conflict: "This tank is already recorded on another car: {car}. Check the serial number. If it was moved, record its removal from the other car first.",
+    errRequired: "Fill in this field.", errVinLength: "A VIN has 17 characters.", errVinLetters: "A VIN has no letters I, O or Q.", errDate: "Check the date.", errFuture: "The date is in the future.",
+    code: "Tank code", codeHint: "Always the same for the same tank. This one is an example.",
+    signedBy: "Recorded by", on: "on", whyTitle: "Why this date",
+    message: "Message for the customer", messageHint: "Ready to copy. You send it, the way you usually do.", copy: "Copy", copied: "Copied",
+    msgBody: "Hello, the deadline of the {fuel} tank on your {car} ({plate}) is {date}. Please contact us to book an appointment.\n{who}",
+    msgOver: "Hello, the deadline of the {fuel} tank on your {car} ({plate}) was {date}. Please contact us as soon as possible to book an appointment.\n{who}",
+    replace: "Record the replacement",
+    myCar: "Your car", ownerPick: "Car", tankNow: "The tank now fitted", history: "The system's history", empty: "There are no records for this car yet.",
+    evReplaced: "Tank replaced", evNew: "System installed", evFound: "Tank recorded, already fitted", sealed: "Signed and sealed",
+    docTitle: "Update the registration document by {date}", docBody: "After a tank is replaced, the holder applies for the update within thirty days. The workshop hands over the documents needed.",
+    disclaimer: "Here you find what professionals have recorded. It does not replace the documents and checks required by law.",
+    foot: "A ChainIntegrate project linked to CarTrace. Provisional name.",
+  };
+  const S = { it, en };
+  if (typeof module !== "undefined") module.exports = S; else root.Strings = S;
+})(typeof self !== "undefined" ? self : this);
+
+// The demo: an installer's register and an owner's view, on invented data kept in memory only.
+(function () {
+  "use strict";
+  const R = self.Rules, WHO = "Officina Esempio";
+  const now = new Date();
+  const TODAY = [now.getFullYear(), String(now.getMonth() + 1).padStart(2, "0"), String(now.getDate()).padStart(2, "0")].join("-");
+  const back = (years, days) => R.addDays(R.addYears(TODAY, -years), days || 0);
+
+  // Invented cars: VINs and plates are visibly not real.
+  const CARS = [
+    { vin: "ZZZDEMA0000000001", plate: "DEMO-01", model: "Berlina Alfa 1.4", km: 128400 },
+    { vin: "ZZZDEMA0000000002", plate: "DEMO-02", model: "Utilitaria Beta 1.2", km: 94200 },
+    { vin: "ZZZDEMA0000000003", plate: "DEMO-03", model: "Familiare Gamma 1.6", km: 176900 },
+    { vin: "ZZZDEMA0000000004", plate: "DEMO-04", model: "Monovolume Delta", km: 61300 },
+  ];
+  const records = [];
+  function add(r) {
+    r.car = { ...r.car };
+    r.code = R.demoTankCode(r.tank.approval, r.tank.serial);
+    r.due = R.deadline(r.tank.fuel, r.origin, r.dates);
+    r.id = records.length + 1;
+    records.push(r);
+    return r;
+  }
+  const seed = (i, op, origin, fuel, serial, dates, date) =>
+    add({ op, origin, car: CARS[i], date, dates, tank: { fuel, maker: "Serbatoi Esempio", approval: "E99 67R-01 0000" + (i + 1), serial, capacity: 40 + i * 5 } });
+  seed(0, "found", "factory", "lpg", "DEMO-10001", { registration: back(10, 38) }, back(1, 12));
+  seed(1, "found", "retrofit", "lpg", "DEMO-10002", { inspection: back(10, -21) }, back(2, 40));
+  seed(2, "replaced", "replacement", "lpg", "DEMO-10003", { fitting: back(3, 5) }, back(3, 5));
+  seed(3, "found", "factory", "cng", "DEMO-20004", { tag: back(-1, 190) }, back(1, -60));
+
+  let lang = /^it/i.test(navigator.language || "it") ? "it" : "en";
+  let role = "installer", page = { name: "list" }, query = "", ownerVin = CARS[0].vin, form = null, errors = {}, flash = "";
+
+  const t = (k, v) => String(self.Strings[lang][k]).replace(/\{(\w+)\}/g, (_, n) => (v && n in v ? v[n] : ""));
+  const h = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => "&#" + c.charCodeAt(0) + ";");
+  const date = (d) => new Intl.DateTimeFormat(lang === "it" ? "it-IT" : "en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }).format(R.parse(d));
+  const number = (n) => new Intl.NumberFormat(lang === "it" ? "it-IT" : "en-GB").format(n);
+
+  // The tank now on a car: the latest record of that car.
+  const byCar = (vin) => records.filter((r) => r.car.vin === vin).sort((a, b) => (b.date === a.date ? b.id - a.id : b.date < a.date ? -1 : 1));
+  const isCurrent = (r) => byCar(r.car.vin)[0] === r;
+  const elsewhere = (code, vin) => records.find((r) => r.code === code && r.car.vin !== vin && isCurrent(r));
+
+  function away(days) {
+    if (days === 0) return t("today");
+    if (days < 0) return days === -1 ? t("agoDay") : t("agoDays", { n: number(-days) });
+    if (days === 1) return t("inDay");
+    if (days <= 120) return t("inDays", { n: days });
+    const months = Math.floor(days / 30.44);
+    if (months < 12) return t("inMonths", { n: months });
+    const years = Math.floor(days / 365.25);
+    return years <= 1 ? t("inYear") : t("inYears", { n: years });
+  }
+  const level = (r) => (isCurrent(r) ? R.status(r.due.expiry, TODAY).level : "past");
+  const tag = (l) => `<span class="tag ${l}">${h(t(l))}</span>`;
+  function why(due) {
+    const key = { registration: "whyRegistration", inspection: "whyInspection", fitting: "whyFitting", tag: "whyTag" }[due.basis];
+    return `<p>${h(t(key, { d: due.start ? date(due.start) : "" }))}</p>` + (due.provisional ? `<p class="soft">${h(t("provisional"))}</p>` : "");
+  }
+  // The tank as a gauge: full at the start of the term, empty at the deadline.
+  function gauge(r) {
+    const s = R.status(r.due.expiry, TODAY);
+    const total = r.due.start ? R.daysBetween(r.due.start, r.due.expiry) : 1461;
+    const left = Math.max(0, Math.min(1, s.days / total));
+    return `<div class="gauge ${s.level}" aria-hidden="true"><i style="width:${(left * 100).toFixed(1)}%"></i></div>`;
+  }
+  const rows = (list) => `<dl class="details">${list.map(([k, v]) => `<dt>${h(k)}</dt><dd>${v}</dd>`).join("")}</dl>`;
+  const evName = (r) => t({ replaced: "evReplaced", new: "evNew", found: "evFound" }[r.op]);
+
+  function list() {
+    const q = R.normalize(query);
+    const found = records.filter((r) => isCurrent(r) || q)
+      .filter((r) => !q || [r.car.vin, r.car.plate, r.tank.serial].some((x) => R.normalize(x).includes(q)))
+      .sort((a, b) => (a.due.expiry < b.due.expiry ? -1 : 1));
+    return found.length
+      ? `<ul class="list">${found.map((r) => `<li><button class="item" data-act="open" data-id="${r.id}">
+          <span class="item-top"><b>${h(r.car.model)}</b>${tag(level(r))}</span>
+          <span class="soft">${h(r.car.plate)} · ${h(t(r.tank.fuel))} · ${h(r.tank.serial)}</span>
+          <span>${h(t("deadline"))} ${h(date(r.due.expiry))}${isCurrent(r) ? ` <span class="soft">(${h(away(R.status(r.due.expiry, TODAY).days))})</span>` : ""}</span>
+        </button></li>`).join("")}</ul>`
+      : `<p class="soft">${h(t("none"))}</p>`;
+  }
+  const listPage = () => `<div class="head"><div><h1>${h(t("tanksTitle"))}</h1><p class="soft">${h(t("tanksLead"))}</p></div>
+      <button class="primary" data-act="new">${h(t("record"))}</button></div>
+    <label class="search"><span class="vh">${h(t("search"))}</span><input id="q" type="search" value="${h(query)}" placeholder="${h(t("search"))}" autocomplete="off"></label>
+    <div id="results">${list()}</div>`;
+
+  const tankRows = (r) => [
+    [t("maker"), h(r.tank.maker)], [t("approval"), h(r.tank.approval)], [t("serial"), h(r.tank.serial)],
+    [t("capacity"), h(r.tank.capacity)], [t("code"), `<span class="mono">${h(r.code)}</span><small>${h(t("codeHint"))}</small>`],
+  ];
+  function dueCard(r) {
+    const s = R.status(r.due.expiry, TODAY);
+    return `<section class="panel due ${s.level}"><div class="item-top"><span class="soft">${h(t("deadline"))}</span>${tag(level(r))}</div>
+      <p class="big">${h(date(r.due.expiry))}</p><p class="soft">${h(t(r.tank.fuel))} · ${h(away(s.days))}</p>${gauge(r)}
+      <h3>${h(t("whyTitle"))}</h3>${why(r.due)}</section>`;
+  }
+  function messageText(r) {
+    const s = R.status(r.due.expiry, TODAY);
+    return t(s.level === "over" ? "msgOver" : "msgBody", { fuel: t(r.tank.fuel), car: r.car.model, plate: r.car.plate, date: date(r.due.expiry), who: WHO });
+  }
+  function detailPage() {
+    const r = records.find((x) => x.id === page.id);
+    const l = level(r);
+    return `<button class="link" data-act="list">‹ ${h(t("back"))}</button>
+      <h1>${h(r.car.model)}</h1><p class="soft">${h(r.car.plate)} · <span class="mono">${h(r.car.vin)}</span></p>
+      ${l === "past" ? `<p>${tag("past")}</p>` : dueCard(r)}
+      ${l === "over" || l === "soon" ? `<section class="panel"><h2>${h(t("message"))}</h2><p class="soft">${h(t("messageHint"))}</p>
+        <p class="quote">${h(messageText(r))}</p><div class="actions"><button data-act="copy" data-id="${r.id}">${h(t("copy"))}</button>
+        ${r.tank.fuel === "lpg" ? `<button class="primary" data-act="replace" data-id="${r.id}">${h(t("replace"))}</button>` : ""}</div></section>` : ""}
+      <section class="panel"><h2>${h(t("tank"))}</h2>${rows(tankRows(r))}
+      <p class="soft">${h(evName(r))} · ${h(t("signedBy"))} ${h(WHO)} ${h(t("on"))} ${h(date(r.date))}</p></section>`;
+  }
+
+  function blank(op) {
+    return { op: op || "replaced", which: "factory", fuel: "lpg", vin: "", plate: "", model: "", km: "", maker: "", approval: "", serial: "", capacity: "", registration: "", inspection: "", fitting: TODAY, tag: "" };
+  }
+  const originOf = (f) => (f.op === "replaced" ? "replacement" : f.op === "new" ? "retrofit" : f.which);
+  const dateField = (f) => (f.fuel === "cng" ? "tag" : { factory: "registration", retrofit: "inspection", replacement: "fitting" }[originOf(f)]);
+  const formDue = (f) => R.deadline(f.fuel, originOf(f), f);
+
+  function field(name, o) {
+    o = o || {};
+    const e = errors[name], hint = o.hint ? `<small id="${name}-h">${h(o.hint)}</small>` : "";
+    return `<label class="${o.wide ? "wide" : ""}"><span>${h(t(name))}</span>
+      <input name="${name}" value="${h(form[name])}" type="${o.type || "text"}" ${o.mode ? `inputmode="${o.mode}"` : ""} ${o.max ? `max="${o.max}"` : ""} autocomplete="off"
+        ${e ? 'aria-invalid="true"' : ""} aria-describedby="${name}-h ${name}-e">${hint}<small class="err" id="${name}-e">${e ? h(t(e)) : ""}</small></label>`;
+  }
+  const choice = (name, options) => `<div class="choices" role="radiogroup">${options.map(([v, k]) =>
+    `<label class="choice"><input type="radio" name="${name}" value="${v}" ${form[name] === v ? "checked" : ""}><span>${h(t(k))}</span></label>`).join("")}</div>`;
+  function calc() {
+    const due = formDue(form);
+    return due ? `<p class="big">${h(date(due.expiry))}</p>${why(due)}` : `<p class="soft">${h(t("calcEmpty"))}</p>`;
+  }
+  function formPage() {
+    const d = dateField(form);
+    return `<button class="link" data-act="list">‹ ${h(t("back"))}</button><h1>${h(t("record"))}</h1>
+      <form id="f" novalidate>
+      <section class="panel"><h2>${h(t("what"))}</h2>${choice("op", [["replaced", "opReplaced"], ["new", "opNew"], ["found", "opFound"]])}</section>
+      <section class="panel"><div class="item-top"><h2>${h(t("car"))}</h2><button type="button" class="link" data-act="fill">${h(t("fill"))}</button></div>
+        <div class="grid">${field("vin", { wide: true, hint: t("vinHint") })}${field("model")}${field("plate")}${field("km", { mode: "numeric" })}</div></section>
+      <section class="panel"><h2>${h(t("tank"))}</h2><h3>${h(t("fuel"))}</h3>${choice("fuel", [["lpg", "lpg"], ["cng", "cng"]])}
+        <div class="grid">${field("maker")}${field("approval")}${field("serial", { hint: t("serialHint") })}${field("capacity", { mode: "numeric" })}</div>
+        ${form.fuel === "lpg" ? `<p class="soft">${h(t("plateNote"))}</p>` : ""}
+        ${form.op === "found" && form.fuel === "lpg" ? `<h3>${h(t("which"))}</h3>${choice("which", [["factory", "factory"], ["retrofit", "retrofit"], ["replacement", "replacement"]])}` : ""}
+        <div class="grid">${field(d, { type: "date", max: d === "tag" ? "" : TODAY })}</div></section>
+      <section class="panel calc"><h2>${h(t("calc"))}</h2><div id="calc" aria-live="polite">${calc()}</div></section>
+      <div class="actions"><button class="primary" type="submit">${h(t("review"))}</button></div></form>`;
+  }
+  function check(f) {
+    const e = {};
+    const d = dateField(f);
+    for (const k of ["vin", "model", "plate", "km", "maker", "approval", "serial", "capacity", d]) if (!String(f[k]).trim()) e[k] = "errRequired";
+    if (!e.vin) { const p = R.vinProblem(f.vin); if (p) e.vin = p === "length" ? "errVinLength" : "errVinLetters"; }
+    for (const k of ["km", "capacity"]) if (!e[k] && !/^\d{1,7}$/.test(String(f[k]).replace(/[.\s]/g, ""))) e[k] = "errRequired";
+    if (!e[d]) { if (!R.parse(f[d])) e[d] = "errDate"; else if (d !== "tag" && f[d] > TODAY) e[d] = "errFuture"; }
+    return e;
+  }
+  function reviewPage() {
+    const f = form, due = formDue(f), other = elsewhere(R.demoTankCode(f.approval, f.serial), R.normalize(f.vin));
+    return `<h1>${h(t("reviewTitle"))}</h1>
+      ${other ? `<p class="msg over" role="alert">${h(t("conflict", { car: other.car.model + ", " + other.car.plate }))}</p>` : ""}
+      <section class="panel"><h2>${h(t({ replaced: "opReplaced", new: "opNew", found: "opFound" }[f.op]))}</h2>
+      ${rows([[t("vin"), `<span class="mono">${h(R.normalize(f.vin))}</span>`], [t("model"), h(f.model)], [t("plate"), h(f.plate)], [t("km"), h(number(+String(f.km).replace(/[.\s]/g, "")))],
+        [t("fuel"), h(t(f.fuel))], [t("maker"), h(f.maker)], [t("approval"), h(f.approval)], [t("serial"), h(f.serial)], [t("capacity"), h(f.capacity)]])}</section>
+      <section class="panel calc"><h2>${h(t("calc"))}</h2><p class="big">${h(date(due.expiry))}</p>${why(due)}</section>
+      <p class="msg soon">${h(t("forever"))}</p>
+      <div class="actions"><button data-act="edit">${h(t("edit"))}</button><button class="primary" data-act="sign" ${other ? "disabled" : ""}>${h(t("sign"))}</button></div>`;
+  }
+
+  function ownerPage() {
+    const cars = [...new Map(records.map((r) => [r.car.vin, r.car])).values()];
+    const all = byCar(ownerVin), cur = all[0];
+    const docBy = cur && cur.op === "replaced" ? R.addDays(cur.dates.fitting || cur.date, R.DOCUMENT_DAYS) : null;
+    return `<div class="head"><div><p class="soft">${h(t("myCar"))}</p><h1>${h(cur ? cur.car.model : "")}</h1><p class="soft">${h(cur ? cur.car.plate : "")}</p></div>
+      <label class="pick"><span>${h(t("ownerPick"))}</span><select id="pick">${cars.map((c) => `<option value="${h(c.vin)}" ${c.vin === ownerVin ? "selected" : ""}>${h(c.model)} · ${h(c.plate)}</option>`).join("")}</select></label></div>
+      ${!cur ? `<p>${h(t("empty"))}</p>` : `
+      ${docBy && docBy >= TODAY ? `<section class="msg soon"><b>${h(t("docTitle", { date: date(docBy) }))}</b><p>${h(t("docBody"))}</p></section>` : ""}
+      ${dueCard(cur)}
+      <section class="panel"><h2>${h(t("tankNow"))}</h2>${rows(tankRows(cur))}</section>
+      <section class="panel"><h2>${h(t("history"))}</h2><ol class="story">${all.map((r) => `<li><b>${h(evName(r))}</b>
+        <span class="soft">${h(date(r.date))} · ${h(number(r.car.km))} km · ${h(WHO)}</span><span>${h(t(r.tank.fuel))} · ${h(r.tank.maker)} · ${h(r.tank.serial)}</span>
+        <span class="seal">✓ ${h(t("sealed"))}</span></li>`).join("")}</ol></section>`}
+      <p class="soft">${h(t("disclaimer"))}</p>`;
+  }
+
+  const root = document.getElementById("app");
+  function render(focusTop) {
+    document.documentElement.lang = lang;
+    const body = role === "owner" ? ownerPage() : { list: listPage, detail: detailPage, form: formPage, review: reviewPage }[page.name]();
+    root.innerHTML = `<p class="demo">${h(t("banner"))}</p>
+      <header class="top"><span class="logo">Tank<b>Trace</b></span>
+        <div class="seg" role="group" aria-label="${h(t("view"))}">${["installer", "owner"].map((r) => `<button data-act="role" data-v="${r}" aria-pressed="${role === r}">${h(t(r))}</button>`).join("")}</div>
+        <button class="lang" data-act="lang" lang="${lang === "it" ? "en" : "it"}">${lang === "it" ? "English" : "Italiano"}</button></header>
+      <main tabindex="-1">${flash ? `<p class="msg ok" role="status">${h(t(flash))}</p>` : ""}${body}</main>
+      <footer class="soft">${h(t("foot"))}</footer>`;
+    flash = "";
+    if (focusTop) { scrollTo(0, 0); root.querySelector("main").focus({ preventScroll: true }); }
+  }
+  const go = (p) => { page = p; render(true); };
+
+  root.addEventListener("click", (ev) => {
+    const b = ev.target.closest("[data-act]");
+    if (!b) return;
+    const act = b.dataset.act, r = records.find((x) => x.id === +b.dataset.id);
+    if (act === "lang") { lang = lang === "it" ? "en" : "it"; render(); }
+    else if (act === "role") { role = b.dataset.v; render(true); }
+    else if (act === "list") go({ name: "list" });
+    else if (act === "open") go({ name: "detail", id: r.id });
+    else if (act === "new") { form = blank(); errors = {}; go({ name: "form" }); }
+    else if (act === "replace") { form = Object.assign(blank("replaced"), { vin: r.car.vin, plate: r.car.plate, model: r.car.model, km: String(r.car.km) }); errors = {}; go({ name: "form" }); }
+    else if (act === "fill") {
+      const c = CARS[0];
+      Object.assign(form, { vin: c.vin, plate: c.plate, model: c.model, km: "128400", maker: "Serbatoi Esempio", approval: "E99 67R-01 00009", serial: "DEMO-10009", capacity: "42" });
+      errors = {}; render();
+    }
+    else if (act === "edit") go({ name: "form" });
+    else if (act === "copy") {
+      const done = () => { b.textContent = t("copied"); };
+      if (navigator.clipboard) navigator.clipboard.writeText(messageText(r)).then(done, () => {});
+    }
+    else if (act === "sign") {
+      const f = form, vin = R.normalize(f.vin);
+      const d = dateField(f);
+      add({ op: f.op, origin: originOf(f), date: TODAY, dates: { [d]: f[d] },
+        car: { vin, plate: f.plate.trim(), model: f.model.trim(), km: +String(f.km).replace(/[.\s]/g, "") },
+        tank: { fuel: f.fuel, maker: f.maker.trim(), approval: f.approval.trim(), serial: f.serial.trim(), capacity: +String(f.capacity).replace(/[.\s]/g, "") } });
+      ownerVin = vin; form = null; flash = "saved"; go({ name: "detail", id: records.length });
+    }
+  });
+  root.addEventListener("input", (ev) => {
+    const el = ev.target;
+    if (el.id === "q") { query = el.value; document.getElementById("results").innerHTML = list(); return; }
+    if (!form || !el.name) return;
+    form[el.name] = el.value;
+    if (el.type === "radio") { render(); const same = root.querySelector(`input[name="${el.name}"]:checked`); if (same) same.focus(); return; }
+    document.getElementById("calc").innerHTML = calc();
+  });
+  root.addEventListener("change", (ev) => { if (ev.target.id === "pick") { ownerVin = ev.target.value; render(); } });
+  root.addEventListener("submit", (ev) => {
+    ev.preventDefault();
+    errors = check(form);
+    const first = Object.keys(errors)[0];
+    if (!first) return go({ name: "review" });
+    render();
+    root.querySelector('[aria-invalid="true"]').focus();
+  });
+  render();
+})();
+</script>
+</body>
+</html>
