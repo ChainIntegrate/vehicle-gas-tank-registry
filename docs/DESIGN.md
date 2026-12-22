@@ -54,23 +54,25 @@ Inside the encrypted record of a CarTrace service. Draft, version 1:
 |---|---|---|
 | `v` | Format version | |
 | `fuel` | `lpg` or `cng` | |
-| `event` | `installed`, `replaced`, `inspected`, `removed`, `scrapped` | |
+| `event` | `installed`, `found`, `replaced`, `inspected`, `requalified`, `removed`, `scrapped` | `found`: already on the car when first recorded |
 | `origin` | `factory` or `retrofit` | Decides the starting date (L3) |
 | `tank` | Make, approval number, capacity, shape; serial number | The first four are in the declaration (L13); the serial is read on the tank or its certificate |
 | `plateDate` | Year and month on the plate | Labelled as approval date, never as expiry (L8) |
+| `tankId`, `salt` | The tank's code and a random value | For the later commitment (§7.3) |
 | `previousTank` | Same fields, for a replacement | The serial may be unknown |
 | `start` | Starting date and its basis: first registration, inspection, installation | For a replacement also the declaration and sticker dates (L4, L17) |
 | `expiry` | Resulting date, rule, version of the rule | D-12 |
 | `declaration` | Encrypted copy of the workshop's declaration | Optional |
 
-A car may have more than one tank or cylinder, common with CNG: one block for each.
+The record holds a list: a car may have more than one tank or cylinder, common with CNG.
 
 ### 4.3 The life of a tank
 
 `made → installed → (inspected…) → removed → scrapped`
 
 - **Replaced**: one record closes the old tank and opens the new one.
-- **Moved to another car**: refused or flagged according to the rules (C8). On a car born with LPG the new tank
+- **Moved to another car**: ordinary for exchanged CNG cylinders (C11), not allowed for some types from
+  deregistered cars (C8): the app follows the rule of each fuel and type. On a car born with LPG the new tank
   must be factory-new (L19).
 - **Unknown past**: a first record on a car that already has its tank is a normal start. It is marked
   "recorded on…", so that nobody takes it for the installation.
@@ -102,17 +104,62 @@ replacements. Without the workshop's prices and without the previous owner's dat
 
 Contacting customers needs a legal basis: to be settled with an adviser before real use.
 
-## 7. Contracts
+## 7. How tank, car and businesses are joined
 
-**Pilot: none.** Records go in CarTrace's business registers (`ServiceRegistry.recordService`).
+The register is built around the installers (D-09). The mechanism below is proposed (D-14).
 
-**Full version**, only a direction for now:
+### 7.1 The two codes
 
-- a registry of tanks, shared or one per manufacturer (D-09);
-- new versions of the business registers, with roles for gas installers and tank manufacturers, from a second
-  factory. CarTrace's vehicle registry accepts more than one factory (`setFactory`, CarTrace §6.4), so it stays
-  as it is. The present roles are fixed (`ServiceRoles.sol`, `MAX_ROLE = 7`);
-- a commitment to the tank–car link in the installation record (D-10).
+```
+VIN                      ── service ──►  vehicleId   (CarTrace, exists)
+approval + serial number ── service ──►  tankId      (new, separate key)
+```
+
+Each business has its own register. Nobody writes in another's: records about the same car, or the same tank,
+meet because they carry the same code.
+
+### 7.2 Pilot: installer and car
+
+One record in the installer's CarTrace register (`recordService`):
+
+| Public | Encrypted |
+|---|---|
+| `vehicleId`, date, installer, fingerprint of the content, mileage commitment | The tank block of §4.2, `tankId` and a random salt included |
+
+- **The installer's tank register** is the list of its records that hold a tank block, opened with its key: tanks
+  fitted, cars, deadlines. No new contract.
+- **The owner** receives the record as any other of the car.
+- CarTrace's contract asks for a mileage commitment in every record: the installer reads the mileage too.
+- The service that computes `tankId` sees the serial number for a moment, as it does with the VIN, and keeps
+  neither the serial nor the pair.
+
+### 7.3 Later: the manufacturer
+
+1. It gets a register of its own, and enters each tank it makes: `tankId` public, data encrypted.
+2. Tanks already fitted match by themselves: same tank, same code.
+3. To know on which car a tank is, installers send the platform the pair `tankId`–`vehicleId`. A new version of the
+   installer's record carries a public commitment, `keccak256(tankId, salt)`: the platform checks the pair against
+   it without reading the content.
+4. The owner's app can then show "confirmed by the manufacturer" next to the tank.
+5. Recalls use the same pairs (§8).
+
+### 7.4 What follows from the structure
+
+- **A tank's present place** is the last installation without a removal. Two cars for the same tank are a conflict
+  to show, never to resolve silently. Without pairs, in the pilot, only the same installer's records can reveal
+  it.
+- **Exchanged CNG cylinders** (C11) are the ordinary case of the same mechanism: removed from one car, fitted to
+  another, same `tankId`.
+- **A buyer** sees the tank through the car's shared history, never by looking up a serial number.
+
+### 7.5 Contracts
+
+- **Pilot: none.**
+- **Full version**: a second factory with new roles (gas installer, tank manufacturer), the commitment of §7.3 and a
+  record type for a tank with no car, for manufacturers. CarTrace's vehicle registry accepts more than one factory
+  (`setFactory`, CarTrace §6.4), so it stays as it is. Present roles are fixed (`ServiceRoles.sol`, `MAX_ROLE = 7`).
+- The present `ServiceRegistry` is at 23.3 KB of the 24 KB limit (CarTrace §6.4): the additions need room to be made,
+  or a separate contract for manufacturers.
 
 They follow the security rules in [CLAUDE.md](../CLAUDE.md) and are reviewed before any deployment.
 
@@ -134,12 +181,12 @@ manufacturer's (R1).
 **Needed before starting**
 
 1. The two LPG points still open: start of a replacement tank (L4), revision or replacement (L5).
-2. A way for the workshop to record. Two routes: wait for CarTrace's business area and add the tank block to it,
-   or build here a minimal page on CarTrace's service. The first avoids building twice; the second does not
-   wait. To agree with CarTrace.
+2. CarTrace's business area, with the tank block added to it (D-07): to agree with CarTrace.
 3. The format of §4.2, tried on a few real declarations kept out of this repository.
 4. Privacy: roles, notice to customers, legal basis for reminders.
 5. One installer accredited for LPG tank replacement.
+
+CNG is switched on when C1 to C11 are verified; the format already covers it (D-06).
 
 **Steps**: demo with invented data; one installer with a few consenting customers; review of the results; then
 the decision on the full version.
@@ -147,14 +194,14 @@ the decision on the full version.
 **What to measure**: time to record one tank, share of jobs recorded, customers back before the deadline,
 owners who register.
 
-**Towards the full version**: useful results from the pilot, a manufacturer willing to take part, D-09 decided,
+**Towards the full version**: useful results from the pilot, a manufacturer willing to take part, D-13 and D-14 settled,
 a review of the design.
 
 ## 10. Open points
 
 1. Starting date for a replacement tank (L4), and whether replacement is the only way at ten years (L5).
-2. Shared registry or one per manufacturer (D-09).
-3. Route for the pilot's recording page (§9).
+2. The joint between tank, car and businesses (D-14).
+3. CarTrace's timetable for its business area (§9).
 4. Uniqueness and format of serial numbers (§4.1).
 5. Where the service that computes `tankId` lives, and who keeps its key.
 6. Who confirms a tank when owner and installer disagree.

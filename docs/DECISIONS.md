@@ -1,24 +1,26 @@
 # Decisions
 
 Every decision with what was weighed. Status: **Accepted** (by the project owner), **Proposed** (a
-recommendation waiting for an answer), **Open** (not enough information), **Superseded**. An accepted
+recommendation waiting for an answer), **Deferred** (to be taken later, on purpose), **Open** (not enough
+information), **Superseded**. An accepted
 decision is not rewritten: a new one supersedes it.
 
 | # | Decision | Status |
 |---|---|---|
 | D-01 | A separate public repository | Accepted, 22 Dec 2026 |
 | D-02 | License: all rights reserved | Accepted, 22 Dec 2026 |
-| D-03 | Working name TankTrace | Proposed |
+| D-03 | Working name TankTrace, final name before any public use | Accepted, 22 Dec 2026 |
 | D-04 | Built on CarTrace: the car is identified by its `vehicleId` | Accepted, 22 Dec 2026 |
 | D-05 | Languages and words | Accepted, 22 Dec 2026 |
-| D-06 | LPG first, CNG later | Proposed |
-| D-07 | Pilot without new contracts | Proposed |
-| D-08 | The tank is an object of its own | Proposed |
-| D-09 | One shared tank registry, or one per manufacturer | Open |
-| D-10 | The link between tank and car is not public | Proposed |
-| D-11 | The installer sends the reminders in the pilot | Proposed |
-| D-12 | The expiry is calculated and explained | Proposed |
-| D-13 | Recalls go through the platform | Proposed |
+| D-06 | LPG starts; CNG is part of the project, on the same structure | Accepted, 22 Dec 2026 |
+| D-07 | Pilot without new contracts, in CarTrace's business area | Accepted, 22 Dec 2026 |
+| D-08 | The tank is an object of its own | Accepted, 22 Dec 2026 |
+| D-09 | The register is built around the installers; manufacturers join later | Accepted, 22 Dec 2026 |
+| D-10 | The link between tank and car is not public | Accepted, 22 Dec 2026 |
+| D-11 | The installer sends the reminders in the pilot | Accepted, 22 Dec 2026 |
+| D-12 | The expiry is calculated and explained | Accepted, 22 Dec 2026 |
+| D-13 | Recalls go through the platform | Deferred until after the pilot |
+| D-14 | How tank, installer, manufacturer and car are joined | Proposed |
 
 ## D-01 · A separate public repository
 
@@ -39,7 +41,9 @@ product's name.
 
 For: in line with CarTrace and GasTrace, short, valid for LPG and CNG. Against: an unrelated product called
 "Tank Track" exists; the word may say little to an Italian car owner. A quick web search found no product
-with the same name; **the trademark registers have not been checked**. Needed before any public use.
+with the same name; **the trademark registers have not been checked**.
+
+Accepted as a working name only: the final one is chosen before any public use, after that check.
 
 ## D-04 · Built on CarTrace
 
@@ -52,7 +56,7 @@ with the same name; **the trademark registers have not been checked**. Needed be
 Repository in English; app always in Italian and English; no technical words in what clients see, allowed in
 the repository. Same rule as CarTrace and GasTrace.
 
-## D-06 · LPG first, CNG later (proposed)
+## D-06 · LPG starts, CNG is part of the project
 
 | | LPG | CNG |
 |---|---|---|
@@ -61,28 +65,36 @@ the repository. Same rule as CarTrace and GasTrace.
 | Data already written down | Most, in the workshop's declaration; the serial is on the tank and its certificate | To verify |
 | Reason to adopt | The workshop gets the replacement job | Less clear |
 
-Against: it leaves out the case with the more frequent deadlines. The data model covers both from the start,
-so that CNG needs no redesign.
+Decided: the pilot starts with LPG, whose rules are checked, and CNG is not left out. Format, screens and
+identities are designed for both from the first version; CNG is switched on when its rules are verified.
 
-## D-07 · Pilot without new contracts (proposed)
+The structure is the same, with three differences it must bear from the start: a car may have several
+cylinders; each is requalified more than once in its life; and at requalification a cylinder may be exchanged
+for another already requalified (REGULATIONS C11), so moving from car to car is normal for CNG, while for LPG it
+is an exception.
+
+## D-07 · Pilot without new contracts
 
 - **Full version at once**: the right roles and the manufacturer, but contracts, a review and a manufacturer
   are needed before knowing whether installers use it.
-- **Pilot on CarTrace's registers** (recommended): the installer is registered as a workshop; the tank's data
+- **Pilot on CarTrace's registers** (chosen): the installer is registered as a workshop; the tank's data
   goes inside the encrypted record. Limits: the public role says "workshop", no manufacturer, no recall.
 
 **Dependency**: at 22 December 2026 CarTrace's README lists its business area, where a workshop records a
-service, as "next". The pilot cannot start before it, or needs a minimal page of its own (DESIGN §9).
+service, as "next". Two routes were weighed: a minimal page here, independent but with sign-in, keys and
+recording built twice; or **the tank added to CarTrace's business area** (chosen), built once and useful to
+both, on CarTrace's timetable. To agree with CarTrace. Meanwhile, here: the data format and a demo with invented
+data.
 
-## D-08 · The tank is an object of its own (proposed)
+## D-08 · The tank is an object of its own
 
 - **Only a field of a car's record**: simplest, but a tank's history is lost when it is removed, and a recall
   cannot find it.
-- **An object with its own life** (recommended), fitted to a car from one date to another. In the pilot it is
+- **An object with its own life** (chosen), fitted to a car from one date to another. In the pilot it is
   a structured block inside the record, already carrying the tank's identity, so that it can become a real
   object later without asking for the data again.
 
-## D-09 · One shared tank registry, or one per manufacturer (open)
+## D-09 · The register is built around the installers
 
 | | One register per manufacturer (GasTrace's model) | One shared registry (CarTrace's vehicle model) |
 |---|---|---|
@@ -91,39 +103,72 @@ service, as "next". The pilot cannot start before it, or needs a minimal page of
 | Maker's control | Full, its own register | Over its own entries only |
 | Contracts | Mostly exist | To adapt from `VehicleRegistry` |
 
-The initial idea was the first. The second looks stronger, because most tanks on the road will have a maker
-that does not take part. To decide after the pilot and a talk with a manufacturer.
+The initial idea was the first. It would leave out most tanks on the road, whose maker does not take part.
 
-## D-10 · The link between tank and car is not public (proposed)
+Decided: the register is **vertical on the installers**. They are the ones who have tank and car in front of
+them, and the register has value with them alone. Manufacturers join later, on tanks already recorded, without
+moving any data. The way it is done is D-14.
+
+## D-10 · The link between tank and car is not public
 
 - **Public link** `tankId` ↔ `vehicleId`: simple and checkable by anyone. But a manufacturer knows its serials:
   it could follow each car's visits and workshops.
-- **Encrypted link, with a public commitment** (recommended): readable by whoever holds the record's key, and
+- **Encrypted link, with a public commitment** (chosen): readable by whoever holds the record's key, and
   impossible to change afterwards. The cost: matching a recall needs another way (D-13).
 
-## D-11 · The installer sends the reminders in the pilot (proposed)
+## D-11 · The installer sends the reminders in the pilot
 
 The content is encrypted, so the server does not know the deadlines.
 
 | Who calculates | For | Against |
 |---|---|---|
-| **The installer** (recommended for the pilot) | Has the customer, the date and a reason to call; works if the owner is not registered | Stops if the installer leaves |
+| **The installer** (chosen for the pilot) | Has the customer, the date and a reason to call; works if the owner is not registered | Stops if the installer leaves |
 | The owner's phone | Nothing leaves the phone | Only registered owners with the app; to be built |
 | The server, with the month and a contact given on consent | Reliable | ChainIntegrate learns a deadline and a contact |
 
 The three can coexist later. The owner's phone is the natural second step.
 
-## D-12 · The expiry is calculated and explained (proposed)
+## D-12 · The expiry is calculated and explained
 
 - **Store only a date**: simple, but nobody can tell where it comes from, and it cannot be corrected if a rule
   changes.
-- **Store the facts and the rule** (recommended): how the tank was fitted, the starting date, the rule applied
+- **Store the facts and the rule** (chosen): how the tank was fitted, the starting date, the rule applied
   and its version, with the resulting date. The page shows the reason next to the date.
 
-## D-13 · Recalls go through the platform (proposed)
+## D-13 · Recalls go through the platform (deferred)
 
 - **Give the manufacturer the owners' contacts**: fast, but discloses who they are.
 - **Publish the recalled serials**: open to all, but only those who look find out.
 - **The platform matches and notifies** (recommended): the manufacturer signs a list of serials; the platform
   finds the linked cars and notifies owners and installers; the manufacturer gets only totals. The platform
   must then hold the tank–car pairs, as opaque codes: to be stated in the privacy notice.
+
+Deferred until a manufacturer takes part. The structure of D-14 keeps this way open.
+
+## D-14 · How tank, installer, manufacturer and car are joined (proposed)
+
+The joint is not a place where everyone writes: it is the **tank's code** (`tankId`), computed by the service from
+approval and serial number, and always the same for the same tank. As CarTrace does with the car's code, each
+business writes in its own register and the pieces meet through the codes.
+
+**Where tanks are recorded**
+
+| | For | Against |
+|---|---|---|
+| A shared contract, one token per tank | One place, one current state | Who holds the token, who may change it, disputes between installers; a new contract before the pilot |
+| **One register per installer, joined by the code** (recommended) | CarTrace's model; each installer owns its data; works in the pilot; a manufacturer adds a register of its own | The state of a tank is computed by reading several registers |
+
+**How the installation is recorded**
+
+| | For | Against |
+|---|---|---|
+| Two records, one for the car and one for the tank | Each history is public on its own side | Same installer, same minute: whoever knows the tank's code finds the car, against D-10 |
+| **One record, on the car, with the tank sealed inside** (recommended) | One signature; nothing to correlate; the owner receives it as any CarTrace record | From the tank's side the car is found only by the installer or through the platform |
+
+**When the manufacturer joins**, it enters its tanks in its own register: code public, data encrypted. A tank
+already recorded by an installer has the same code, so the two match with no migration. The match is made by the
+platform from pairs of codes that installers send (DESIGN §7.3), never by the manufacturer.
+
+What it costs: the platform would know which opaque tank is on which opaque car. In the pilot it does not need
+to, so the pairs are not collected; installers can send them later, since they keep their own data. An installer
+that has left cannot.

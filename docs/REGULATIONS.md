@@ -87,6 +87,7 @@ The amounts are those shown by Normattiva on 22 December 2026; they are updated 
 | C8 | Reuse | CNG-2/3/4 cylinders from deregistered vehicles may not be reused; those failing requalification are destroyed | Reported | [DM 144/2022][dm144] |
 | C9 | Existing registers | Whether GFBM keeps one, and whether data must be sent to it | Unclear | |
 | C10 | Entry into force of DM 144/2022 | GU 162 of 13 Jul 2022; sources say 13 or 14 July | Unclear | [MIT][dm144p] |
+| C11 | Exchange | At requalification a cylinder may be replaced with another "di rotazione", already requalified; the deadline is on the GFBM tag and punched on the cylinder | Reported | [Federispettori][fi] |
 
 ## 3. Recalls
 
@@ -103,7 +104,7 @@ The amounts are those shown by Normattiva on 22 December 2026; they are updated 
 2. L21 to L23: consequences of an expired tank and of a late update of the registration document.
 3. Circular 16766 of 27 Jun 2013, partly still valid; how long the workshop keeps its register.
 4. L10: marking in the later series of R67.
-5. C1 to C10, before any work on CNG.
+5. C1 to C11, before any work on CNG.
 6. R1 to R3, before any work with a manufacturer.
 7. Other countries: rules on tank life are national. The first version covers Italy only.
 
