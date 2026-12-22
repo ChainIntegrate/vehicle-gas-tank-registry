@@ -1,0 +1,36 @@
+# Dependencies and build output
+node_modules/
+dist/
+build/
+coverage/
+*.tsbuildinfo
+npm-debug.log*
+*.log
+
+# Hardhat
+cache/
+artifacts/
+typechain-types/
+deployments/hardhat.json
+
+# Secrets and local configuration: never in this public repository
+.env
+.env.*
+!.env.example
+config.json
+*.pem
+*.key
+*.p12
+*.jks
+*.keystore
+secrets/
+
+# Working material with real data (customers, vehicles, documents, contacts)
+private/
+data/
+*.local.*
+
+# Editors and systems
+.DS_Store
+.idea/
+.vscode/
