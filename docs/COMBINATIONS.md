@@ -20,7 +20,7 @@ changes.
 dealer from the start: the role cannot be changed later, only a second register created. ChainIntegrate has to ask
 this before creating the register.
 
-## 2. Two gas levels (proposed)
+## 2. Two gas levels (D-17)
 
 | Level | For whom | Evidence asked by ChainIntegrate |
 |---|---|---|
@@ -28,6 +28,17 @@ this before creating the register.
 | **Gas systems** | Whoever fits, replaces or removes tanks, whatever the main activity | Accreditation (L12) |
 
 "Gas systems" includes "tank data". A dealer with an accredited workshop asks for both.
+
+**Levels change over time**; the role does not.
+
+- Added, suspended or removed by ChainIntegrate at any moment, with effect from that day.
+- Records made while a level was in force stay valid. The business keeps seeing its tanks and deadlines after
+  losing it.
+- Earlier records are not promoted: a tank recorded with "tank data" stays so when the business later gets "gas
+  systems".
+- The signed proof of a level (R-9) lasts a short time and renews by itself, so that a suspended business cannot go
+  on using an old one. How long is to be agreed: shorter stops sooner, longer lets a phone work without a
+  connection.
 
 ## 3. Who may record what
 

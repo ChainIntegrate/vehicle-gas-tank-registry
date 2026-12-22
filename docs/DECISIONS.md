@@ -23,7 +23,7 @@ decision is not rewritten: a new one supersedes it.
 | D-14 | How tank, installer, manufacturer and car are joined | Accepted, 22 Dec 2026 |
 | D-15 | The tank register here, the installer's pages in CarTrace | Accepted, 22 Dec 2026; the link is to agree with CarTrace |
 | D-16 | ChainIntegrate opens the levels; a business may have several | Accepted, 22 Dec 2026 |
-| D-17 | The dealer too can create a tank | Accepted, 22 Dec 2026; the split into two gas levels is proposed |
+| D-17 | The dealer too can create a tank; two gas levels | Accepted, 22 Dec 2026 |
 
 ## D-01 · A separate public repository
 
@@ -199,7 +199,7 @@ that has left cannot.
 Real businesses mix activities: tyre shop and body shop, tyre shop and gas installer. The register keeps one public
 role, the main activity; the levels add up. All the cases: [COMBINATIONS.md](COMBINATIONS.md).
 
-## D-17 · The dealer too can create a tank
+## D-17 · The dealer too can create a tank; two gas levels
 
 A car often meets the dealer before any installer: a new car born with LPG, or a used one with a tank already
 fitted.
@@ -208,5 +208,6 @@ fitted.
   their first gas job, years later.
 - **The dealer too** (chosen): the tank exists from the sale.
 
-Proposed with it: two levels. "Tank data" records what is on the car; "gas systems", for accredited businesses,
-also records fitting, replacement and removal. Without the split, a dealer could sign a replacement it may not do.
+Two levels follow. "Tank data" records the tank found on the car; "gas systems", for accredited businesses, also
+records fitting, replacement and removal. With a single level, either a dealer could sign a replacement it may not
+do, or a dealer without accreditation could not create a tank.

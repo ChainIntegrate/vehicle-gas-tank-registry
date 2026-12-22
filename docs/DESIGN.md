@@ -205,7 +205,7 @@ a review of the design.
 
 1. Starting date for a replacement tank (L4), and whether replacement is the only way at ten years (L5).
 2. The requests to CarTrace (CARTRACE-LINK §3).
-3. The two gas levels and the signed proof of a level (D-17, R-9).
+3. The signed proof of a level: its form and how long it lasts (R-9).
 4. Uniqueness and format of serial numbers (§4.1).
 5. Hosting of the service that computes `tankId`, and the copy of its key (R-7).
 6. Who confirms a tank when owner and installer, or two businesses, disagree (COMBINATIONS, G-4).
