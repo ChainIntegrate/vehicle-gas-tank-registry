@@ -1,6 +1,7 @@
 # CarTrace's business area with levels: proposed structure
 
-A proposal for CarTrace's track of work, which decides. It starts from the pages CarTrace already lists
+A proposal for CarTrace's track of work, which decides and has answered with its own version: where the two differ,
+CarTrace's holds ([CARTRACE-LINK.md](CARTRACE-LINK.md), status). It starts from the pages CarTrace already lists
 (its README, section D, read at commit `9fc2bc3`) and adds the levels (D-16, D-17).
 
 ## 1. The idea

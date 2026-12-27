@@ -4,7 +4,9 @@ Two projects, one site for installers and owners (D-15). This project makes the 
 deadline rules and, later, its manufacturers. CarTrace joins the tank to the **car**. This document is the
 agreement between them; a change that touches it is agreed by both before the code.
 
-Status: **proposal, not yet discussed with CarTrace** (22 December 2026). CarTrace read at commit `9fc2bc3`.
+Status: **answered by CarTrace on 22 December 2026**: every request accepted, with changes, in a proposal the project
+owner has still to approve (`docs/BUSINESS-AREA.md` in `ChainIntegrate/MyCarBookService`, commit `a46082a`, branch `claude/tender-galileo-26ihjj`).
+This text is still the one that was sent, written on CarTrace's commit `9fc2bc3`.
 
 ## 1. Who does what
 
