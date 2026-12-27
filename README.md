@@ -47,6 +47,7 @@ tanks and the owner seeing the deadline, in Italian and English. The data is inv
 ```bash
 npm run build:demo   # rebuilds it from demo/src
 npm test             # rules, languages, forbidden words
+npm run test:demo    # the demo in a browser; needs Playwright with Chromium, not installed by this repository
 ```
 
 ## Related projects
