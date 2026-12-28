@@ -1,12 +1,12 @@
 # Where we are
 
-Updated on 27 December 2026. **Start here when resuming the project.**
+Updated on 28 December 2026. **Start here when resuming the project.**
 
 ## In short
 
 The design is settled for the pilot and a demo shows it. No real software, contract or service exists yet, and no
-installer has been involved. CarTrace has answered on the link: the next move is the project
-owner's, who approves its proposal or asks for changes.
+installer has been involved. CarTrace has answered on the link, and on 28 December the two projects went through the
+cases together: the rules that came out are D-18 to D-24, **proposed**. The next move is the project owner's.
 
 ## Done
 
@@ -32,24 +32,26 @@ owner's, who approves its proposal or asks for changes.
 
 | Who | What |
 |---|---|
-| The project owner | Approval of CarTrace's proposal (its `docs/BUSINESS-AREA.md`, commit `a46082a`, not on its `main` at 27 December 2026) |
-| CarTrace | Its business area, in the order given there |
-| *Motorizzazione* | L4: from when the ten years run for a replacement tank. L5: whether the tank must be replaced or can be revised. The questions have not been sent |
+| The project owner | Approval of CarTrace's proposal (its `docs/BUSINESS-AREA.md`, now on its `main`; merging it was not the approval) together with D-18 to D-24 |
+| CarTrace | Its business area. Its roadmap (its pull request 34, to be approved) puts gas systems at stage 6 of 7, but fixes the record's format at stage 3 |
+| *Motorizzazione* | L4: from when the ten years run for a replacement tank. L5: whether the tank must be replaced or can be revised. Imported cars: which first registration counts (G-14). The questions have not been sent |
 | An adviser | Privacy roles; legal basis for reminders to customers |
 
 ## When resuming
 
-1. Once CarTrace's proposal is approved, bring its changes into CARTRACE-LINK, DESIGN and COMBINATIONS:
+1. Once CarTrace's proposal is approved, bring its changes and D-18 to D-24 into CARTRACE-LINK, DESIGN and COMBINATIONS:
    - the mileage once per visit, block type `tanktrace.tank`, level name `gas-systems` (the one for "tank data" to agree);
    - a proof of a level lasts 7 days and is renewed when less than 3 are left;
    - a tank record needs a connection, to obtain the tank's code;
    - certified cars are not a level: the role decides them;
    - rules handed over as a versioned file, copied into CarTrace at build;
    - a job without a valid level is shown with a notice, its deadline "not attested".
-2. Send the two questions to the *Motorizzazione*.
-3. Build the service that gives the tank's code (R-7) and publish the rules for CarTrace (R-8). It can start once
+2. Write version 1 of the tank block, with the `confirmed` event and the reason of a correction, and its words in
+   Italian and English. **CarTrace needs it at its stage 3**, before any gas job: records cannot be rewritten.
+3. Send the three questions to the *Motorizzazione*.
+4. Build the service that gives the tank's code (R-7) and publish the rules for CarTrace (R-8). It can start once
    R-7 and the format of serial numbers are agreed; it does not need the business area.
-4. Find one accredited installer for the pilot.
+5. Find one accredited installer for the pilot.
 
 ## How the work is organised
 
@@ -58,6 +60,18 @@ owner's, who approves its proposal or asks for changes.
   questions, was prepared for CarTrace on 22 December 2026.
 - No haste: decisions are weighed one at a time with the project owner ([CLAUDE.md](../CLAUDE.md)).
 - Nothing here is deployed: no server, no contract, no public site.
+
+## To be decided
+
+| What | Who | Before |
+|---|---|---|
+| After how many days a record counts as late (proposed: 7) | Project owner | CarTrace's stage 3 |
+| How serial numbers are written on real plates, and whether they can repeat | This project | The code service |
+| Where the code service runs, and who keeps its key | Project owner | The code service |
+| Whether a suspended business is refused the tank's code | Project owner | The code service |
+| The owner's own note about a tank (COMBINATIONS §3) | Project owner | CarTrace's stage 6 |
+| How an installer stops following a tank replaced elsewhere (G-5) | Project owner | CarTrace's stage 6 |
+| Final name and trademark check (D-03) | Project owner | Any public use |
 
 ## Not covered yet
 

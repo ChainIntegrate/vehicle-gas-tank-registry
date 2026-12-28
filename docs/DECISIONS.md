@@ -24,6 +24,13 @@ decision is not rewritten: a new one supersedes it.
 | D-15 | The tank register here, the installer's pages in CarTrace | Accepted, 22 Dec 2026; the link is to agree with CarTrace |
 | D-16 | ChainIntegrate opens the levels; a business may have several | Accepted, 22 Dec 2026 |
 | D-17 | The dealer too can create a tank; two gas levels | Accepted, 22 Dec 2026 |
+| D-18 | Corrections: the original stays visible, with the reason | Principle accepted, 28 Dec 2026; the rules are proposed |
+| D-19 | Two deadlines for the same tank; "attested" and "confirmed" | Proposed |
+| D-20 | A tank whose serial number cannot be read | Proposed |
+| D-21 | Records made late, or after a suspension | Proposed |
+| D-22 | A key for each job; the reader is told that something was left out | Proposed |
+| D-23 | Without a connection every job stays a draft | Proposed |
+| D-24 | New cars: the two starting dates, and the car's fuel | Proposed; the date asked at delivery accepted, 28 Dec 2026 |
 
 ## D-01 · A separate public repository
 
@@ -211,3 +218,65 @@ fitted.
 Two levels follow. "Tank data" records the tank found on the car; "gas systems", for accredited businesses, also
 records fitting, replacement and removal. With a single level, either a dealer could sign a replacement it may not
 do, or a dealer without accreditation could not create a tank.
+
+## D-18 · Corrections: the original stays visible, with the reason
+
+Asked by the project owner for this project and for CarTrace: nothing is deleted, the original stays visible, the
+correction carries its reason. Proposed rules for a tank:
+
+- **Who**: the owner of the register that made the record. Another business cannot correct it: it makes its own
+  record, or confirms (D-19).
+- **The reason** is required, in the encrypted part: a short list and a note. Whoever opens a shared story sees that a
+  record was corrected; the reason only if that job is included.
+- **The deadline** uses the last correction. If the correction moves it later, both dates are shown until a business
+  with "gas systems" confirms: otherwise a tank could be given more time in silence. A confirmation of the earlier
+  version does not pass to the new one.
+- **A corrected serial number** is another tank code. **Wrong car**: the record is shown there as cancelled, without
+  naming the other car, and made again on the right one.
+- Adding a date that was still to come is a new record, not a correction.
+
+## D-19 · Two deadlines for the same tank
+
+- **The latest record**: simple, but the last to write would decide, right or wrong.
+- **The earliest date, with a notice, until a business with "gas systems" confirms** (proposed): prudent, and it has
+  an end. Only attested records of the same tank code are compared.
+
+A deadline recorded with "tank data" is **attested**: an authorized business declared it, with its starting date.
+Only "gas systems" may **confirm** one, with a new event `confirmed` that names the record confirmed; it changes no
+starting date and is neither a fitting nor a revision.
+
+## D-20 · A tank whose serial number cannot be read
+
+- **Match it to the car's other tank**: convenient, but it would state something nobody has checked.
+- **Never match it by itself** (proposed): it stays visible with its own deadline and a note. If that deadline is
+  earlier than the one shown, a neutral notice says so. A "gas systems" business that reads the serial closes the
+  case with a confirmation.
+
+## D-21 · Records made late, or after a suspension
+
+Proposed: the story shows how many days after the job a record was made, past a threshold to be decided. A record made
+after the business lost the level does not count for the deadline until another authorized business confirms it. An
+honest draft signed late falls in the same case, so the notice is neutral.
+
+## D-22 · A key for each job
+
+- **One key per visit**, as first proposed: sharing one job would share them all.
+- **A key for each job in the same file** (proposed by CarTrace): the owner leaves a job out, the rest still checks,
+  and the reader's page says that something is missing, without saying what. The type of the job is encrypted too.
+
+To be settled before the first record: records cannot be rewritten.
+
+## D-23 · Without a connection every job stays a draft
+
+The car's code and the tank's code both come from a service, so nothing can be signed offline. Proposed: the job is
+kept as an encrypted draft on the phone and signed when the connection is back, with its true date. A phone lost before
+then loses its drafts: the page shows how many are waiting.
+
+## D-24 · New cars
+
+- **Born with LPG**: the dealer records the tank "waiting for the date"; the ten years run from **first
+  registration**, not from delivery. The two may be months apart, so they are two fields.
+- **System fitted later**: the ten years run from its **inspection**.
+- **The date is asked at delivery** (accepted): the registration document, or its copy, is there by then.
+- **The car's fuel** among its details (CarTrace): without it, a petrol car and an LPG car whose tank nobody recorded
+  look the same. With it, the second reads "tank not recorded yet".
